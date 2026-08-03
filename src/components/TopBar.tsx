@@ -1,12 +1,12 @@
-import React from 'react';
-import { StyleSheet, View, Text, Pressable } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { Colors, Radii, Spacing } from '../theme/colors';
-import { StatusBadge } from './StatusBadge';
+import React, { useState } from 'react';
+import { StyleSheet, View, Text, Pressable, Image } from 'react-native';
+import { Colors, Spacing, Radius, Shadows, Typography } from '../theme';
 import { ChefStatus } from '../types';
+import { ProfileModal } from './ProfileModal';
 
 interface TopBarProps {
+  title?: string;
+  subtitle?: string;
   chefName?: string;
   status: ChefStatus;
   unreadCount?: number;
@@ -16,148 +16,148 @@ interface TopBarProps {
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
-  chefName = 'Chef Marco',
+  title = 'Chef Side',
+  subtitle,
+  chefName = 'Chef Marco Rossi',
   status,
-  unreadCount = 0,
   onToggleStatus,
-  onNotificationPress,
   onProfilePress,
 }) => {
-  const router = useRouter();
-  const handleProfilePress = onProfilePress || (() => router.push('/profile'));
+  const [profileModalVisible, setProfileModalVisible] = useState(false);
+
+  const handleAvatarPress = () => {
+    setProfileModalVisible(true);
+    if (onProfilePress) {
+      onProfilePress();
+    }
+  };
+
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good Morning';
+    if (hour < 18) return 'Good Afternoon';
+    return 'Good Evening';
+  };
+
+  const displaySubtitle = subtitle || `${getGreeting()}, Chef! 👋`;
+
   return (
-    <View style={styles.headerContainer}>
-      {/* Left: Logo & App Title */}
-      <View style={styles.leftSection}>
-        <View style={styles.logoContainer}>
-          <MaterialCommunityIcons name="chef-hat" size={24} color={Colors.primary} />
-        </View>
-        <View style={styles.titleTextContainer}>
-          <Text style={styles.dashboardTitle}>Chef Dashboard</Text>
-          <Text style={styles.greetingSubtitle}>{chefName}</Text>
+    <>
+      <View style={styles.outerWrapper}>
+        <View style={styles.cardContainer}>
+          {/* Left: App Title & Subtitle */}
+          <View style={styles.leftSection}>
+            <Text
+              style={styles.appTitle}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              {title}
+            </Text>
+            <Text
+              style={styles.subtitleText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              {displaySubtitle}
+            </Text>
+          </View>
+
+          {/* Right: Avatar with Orange Ring */}
+          <View style={styles.rightSection}>
+            <Pressable
+              onPress={handleAvatarPress}
+              style={({ pressed }) => [
+                styles.avatarRing,
+                pressed && styles.pressed,
+              ]}
+            >
+              <View style={styles.avatarInnerContainer}>
+                <Image
+                  source={{
+                    uri: 'https://cdn-icons-png.flaticon.com/512/3461/3461980.png',
+                  }}
+                  style={styles.avatarImage}
+                  resizeMode="cover"
+                />
+              </View>
+            </Pressable>
+          </View>
         </View>
       </View>
 
-      {/* Right: Notification, Status Badge & Profile */}
-      <View style={styles.rightSection}>
-        <StatusBadge status={status} onToggle={onToggleStatus} />
-
-        <Pressable
-          onPress={onNotificationPress}
-          style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
-          accessibilityLabel="Notifications"
-        >
-          <Ionicons name="notifications-outline" size={20} color={Colors.textPrimary} />
-          {unreadCount > 0 && (
-            <View style={styles.notificationBadge}>
-              <Text style={styles.badgeText}>
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </Text>
-            </View>
-          )}
-        </Pressable>
-
-        <Pressable
-          onPress={handleProfilePress}
-          style={({ pressed }) => [styles.avatarContainer, pressed && styles.pressed]}
-          accessibilityLabel="Profile"
-        >
-          <Text style={styles.avatarText}>M</Text>
-        </Pressable>
-      </View>
-    </View>
+      {/* Interactive Chef Profile Modal */}
+      <ProfileModal
+        visible={profileModalVisible}
+        onClose={() => setProfileModalVisible(false)}
+        chefName={chefName}
+        status={status}
+        onToggleStatus={onToggleStatus}
+      />
+    </>
   );
 };
 
 const styles = StyleSheet.create({
-  headerContainer: {
+  outerWrapper: {
+    paddingTop: Spacing.xs,
+    paddingBottom: 0,
+    backgroundColor: Colors.background,
+  },
+  cardContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.xs,
-    paddingBottom: Spacing.md,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.headerBackground,
+    borderRadius: Radius.header,
+    paddingHorizontal: Spacing.lg + 2,
+    paddingVertical: Spacing.md + 2,
+    ...Shadows.headerCard,
   },
   leftSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm + 2,
-  },
-  logoContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: Radii.lg,
-    backgroundColor: Colors.primaryLight,
+    flexDirection: 'column',
     justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.primaryBorder,
+    gap: 3,
+    flex: 1,
   },
-  titleTextContainer: {
-    justifyContent: 'center',
+  appTitle: {
+    ...Typography.headerTitle,
   },
-  dashboardTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    letterSpacing: -0.3,
-  },
-  greetingSubtitle: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: Colors.textSecondary,
-    marginTop: 1,
+  subtitleText: {
+    ...Typography.headerSubtitle,
   },
   rightSection: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
   },
-  iconButton: {
-    width: 38,
-    height: 38,
-    borderRadius: Radii.full,
-    backgroundColor: Colors.cardBackground,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
-    position: 'relative',
-  },
-  notificationBadge: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    backgroundColor: Colors.primary,
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 3,
-    borderWidth: 1.5,
-    borderColor: Colors.cardBackground,
-  },
-  badgeText: {
-    color: Colors.textWhite,
-    fontSize: 9,
-    fontWeight: '700',
-  },
-  avatarContainer: {
-    width: 38,
-    height: 38,
-    borderRadius: Radii.full,
-    backgroundColor: Colors.textPrimary,
+  avatarRing: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    borderWidth: 2.5,
+    borderColor: Colors.primary,
+    backgroundColor: Colors.white,
+    padding: 2,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  avatarText: {
-    color: Colors.textWhite,
-    fontSize: 15,
-    fontWeight: '700',
+  avatarInnerContainer: {
+    width: '100%',
+    height: '100%',
+    borderRadius: Radius.header,
+    overflow: 'hidden',
+    backgroundColor: Colors.primarySubtle,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
   },
   pressed: {
-    opacity: 0.8,
+    opacity: 0.85,
+    transform: [{ scale: 0.97 }],
   },
 });

@@ -1,14 +1,14 @@
 import React from 'react';
 import { StyleSheet, View, Text, Pressable } from 'react-native';
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter, usePathname } from 'expo-router';
-import { Colors, Radii, Spacing } from '../theme/colors';
+import { Colors, Spacing, Radius, Shadows } from '../theme';
 
 interface TabItem {
   key: string;
   label: string;
   route: string;
-  icon: (active: boolean) => React.ReactNode;
+  renderIcon: (active: boolean) => React.ReactNode;
 }
 
 export const BottomNavigation: React.FC = () => {
@@ -17,13 +17,13 @@ export const BottomNavigation: React.FC = () => {
 
   const tabs: TabItem[] = [
     {
-      key: 'dashboard',
-      label: 'Dashboard',
+      key: 'home',
+      label: 'Home',
       route: '/',
-      icon: (active) => (
-        <Feather
-          name="grid"
-          size={20}
+      renderIcon: (active) => (
+        <MaterialCommunityIcons
+          name={active ? 'home' : 'home-outline'}
+          size={24}
           color={active ? Colors.primary : Colors.textSecondary}
         />
       ),
@@ -32,9 +32,9 @@ export const BottomNavigation: React.FC = () => {
       key: 'menu',
       label: 'Menu',
       route: '/menu',
-      icon: (active) => (
+      renderIcon: (active) => (
         <MaterialCommunityIcons
-          name="book-open-outline"
+          name="silverware-fork-knife"
           size={22}
           color={active ? Colors.primary : Colors.textSecondary}
         />
@@ -44,10 +44,10 @@ export const BottomNavigation: React.FC = () => {
       key: 'history',
       label: 'History',
       route: '/history',
-      icon: (active) => (
-        <Feather
-          name="clock"
-          size={20}
+      renderIcon: (active) => (
+        <MaterialCommunityIcons
+          name="history"
+          size={24}
           color={active ? Colors.primary : Colors.textSecondary}
         />
       ),
@@ -58,10 +58,10 @@ export const BottomNavigation: React.FC = () => {
     <View style={styles.navContainer}>
       <View style={styles.innerBar}>
         {tabs.map((tab) => {
-          // Determine if tab is active
           const isActive =
             pathname === tab.route ||
-            (tab.route === '/' && (pathname === '/index' || pathname === '' || pathname === '/(tabs)'));
+            (tab.route === '/' &&
+              (pathname === '/index' || pathname === '' || pathname === '/(tabs)'));
 
           return (
             <Pressable
@@ -71,14 +71,19 @@ export const BottomNavigation: React.FC = () => {
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
             >
-              {/* Active Top Indicator */}
-              {isActive && <View style={styles.topIndicator} />}
-
-              <View style={[styles.iconWrapper, isActive && styles.activeIconWrapper]}>
-                {tab.icon(isActive)}
+              <View style={styles.iconWrapper}>
+                {tab.renderIcon(isActive)}
               </View>
 
-              <Text style={[styles.label, isActive ? styles.activeLabel : styles.inactiveLabel]}>
+              <Text
+                style={[
+                  styles.label,
+                  isActive ? styles.activeLabel : styles.inactiveLabel,
+                ]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
                 {tab.label}
               </Text>
             </Pressable>
@@ -91,19 +96,18 @@ export const BottomNavigation: React.FC = () => {
 
 const styles = StyleSheet.create({
   navContainer: {
-    backgroundColor: Colors.cardBackground,
-    shadowColor: Colors.shadowColor,
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 8,
+    backgroundColor: Colors.surface,
+    borderTopLeftRadius: Radius.tabBar,
+    borderTopRightRadius: Radius.tabBar,
     borderTopWidth: 1,
-    borderColor: Colors.borderLight,
+    borderColor: Colors.border,
+    ...Shadows.floating,
   },
   innerBar: {
     flexDirection: 'row',
-    height: 64,
-    paddingHorizontal: Spacing.xs,
+    height: 66,
+    paddingHorizontal: Spacing.md,
+    paddingBottom: 6,
     justifyContent: 'space-around',
     alignItems: 'center',
   },
@@ -112,28 +116,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     height: '100%',
-    position: 'relative',
-  },
-  topIndicator: {
-    position: 'absolute',
-    top: 0,
-    width: 32,
-    height: 3,
-    backgroundColor: Colors.primary,
-    borderBottomLeftRadius: 3,
-    borderBottomRightRadius: 3,
   },
   iconWrapper: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 4,
-    borderRadius: Radii.full,
-    marginBottom: 2,
-  },
-  activeIconWrapper: {
-    backgroundColor: Colors.primaryLight,
+    marginBottom: 3,
   },
   label: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
   activeLabel: {

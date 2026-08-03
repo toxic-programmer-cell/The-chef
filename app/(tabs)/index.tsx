@@ -1,204 +1,143 @@
-import React from 'react';
-import {
-  StyleSheet,
-  View,
-  Text,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
-import { useChefStore } from '../../src/store/useChefStore';
-import { TopBar } from '../../src/components/TopBar';
+import React, { useState } from 'react';
+import { StyleSheet, ScrollView, View, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors, Spacing } from '../../src/theme';
+// import { TopBar } from '../../src/components/TopBar';
+import { DateSelector } from '../../src/components/DateSelector';
+import { MealTimeFilter } from '../../src/components/MealTimeFilter';
+import { HostelInfoCard } from '../../src/components/HostelInfoCard';
 import { FoodUploadCard } from '../../src/components/FoodUploadCard';
 import { AddFoodButton } from '../../src/components/AddFoodButton';
-import { HostelInfoCard } from '../../src/components/HostelInfoCard';
 import { PrimaryButton } from '../../src/components/PrimaryButton';
-import { EmptyState } from '../../src/components/EmptyState';
-import { Colors, Radii, Spacing } from '../../src/theme/colors';
-import { db } from "../../src/firebase/firebase";
+// import { BottomNavigation } from '../../src/components/BottomNavigation';
+import { ChefStatus, HostelInfo, FoodItem } from '../../src/types';
 
-export default function ChefDashboardScreen() {
-  const {
-    chefStatus,
-    toggleChefStatus,
-    unreadNotifications,
-    clearNotifications,
-    foodItems,
-    addFoodItem,
-    removeFoodItem,
-    updateFoodItem,
-    hostelInfo,
-    updateHostelInfo,
-    isUploading,
-    submitDailyFood,
-    showToast,
-  } = useChefStore();
+export default function HomeScreen() {
+  const [chefStatus, setChefStatus] = useState<ChefStatus>('On Duty');
+  const [hostelInfo, setHostelInfo] = useState<HostelInfo>({
+    hostelNumber: 'Hostel 3 (Block B)',
+    capacity: 250,
+  });
 
-  // console.log("Firestore:", db);
+  const [foodItems, setFoodItems] = useState<FoodItem[]>([
+    { id: '1', itemNumber: 1, name: '', quantity: '', imageUri: undefined },
+    { id: '2', itemNumber: 2, name: '', quantity: '', imageUri: undefined },
+    { id: '3', itemNumber: 3, name: '', quantity: '', imageUri: undefined },
+    { id: '4', itemNumber: 4, name: '', quantity: '', imageUri: undefined }
+  ]);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleToggleStatus = () => {
+    setChefStatus((prev) => (prev === 'On Duty' ? 'Off Duty' : 'On Duty'));
+  };
+
+  const handleHostelUpdate = (updates: Partial<HostelInfo>) => {
+    setHostelInfo((prev) => ({ ...prev, ...updates }));
+  };
+
+  const handleFoodItemUpdate = (id: string, updates: Partial<FoodItem>) => {
+    setFoodItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, ...updates } : item))
+    );
+  };
+
+  const handleAddFoodItem = () => {
+    const newItem: FoodItem = {
+      id: Date.now().toString(),
+      itemNumber: foodItems.length + 1,
+      name: '',
+      quantity: '',
+      imageUri: undefined,
+    };
+    setFoodItems((prev) => [...prev, newItem]);
+  };
+
+  const handleDeleteFoodItem = (id: string) => {
+    if (foodItems.length <= 1) {
+      Alert.alert('Notice', 'At least one food item is required.');
+      return;
+    }
+    setFoodItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleUpdatePress = () => {
+    setIsSubmitting(true);
+    setTimeout(() => {
+      setIsSubmitting(false);
+      Alert.alert('Success', "Today's food details updated successfully!");
+    }, 1200);
+  };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flexContainer}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      {/* Top Bar Header */}
-      <TopBar
-        chefName="Chef Marco"
-        status={chefStatus}
-        unreadCount={unreadNotifications}
-        onToggleStatus={toggleChefStatus}
-        onNotificationPress={() => {
-          clearNotifications();
-          showToast('Notifications cleared.', 'success');
-        }}
-      />
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
 
-      {/* Main Scrollable Content */}
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
       >
-        {/* Daily Food Section Title */}
-        <View style={styles.sectionHeader}>
-          <View style={styles.titleRow}>
-            <Text
-              style={styles.sectionTitle}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.85}
-            >
-              Daily Food Upload
-            </Text>
-            <View style={styles.countBadge}>
-              <Text
-                style={styles.countBadgeText}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-              >
-                {foodItems.length} Items
-              </Text>
+
+        {/* Hostel Selector Dropdown Card */}
+        <HostelInfoCard info={hostelInfo} onUpdate={handleHostelUpdate} />
+
+        {/* Meal Time Filter (Morning, Afternoon, Evening) */}
+        <MealTimeFilter />
+
+        {/* 2-Column Responsive Food Upload Grid */}
+        <View style={styles.gridContainer}>
+          {foodItems.map((item) => (
+            <View key={item.id} style={styles.gridColumn}>
+              <FoodUploadCard
+                item={item}
+                canDelete={foodItems.length > 1}
+                onUpdate={(updates) => handleFoodItemUpdate(item.id, updates)}
+                onDelete={() => handleDeleteFoodItem(item.id)}
+              />
             </View>
-          </View>
-          <Text
-            style={styles.sectionDescription}
-            numberOfLines={2}
-            adjustsFontSizeToFit
-            minimumFontScale={0.85}
-          >
-            Upload food images and portion quantities for today's meals.
-          </Text>
+          ))}
         </View>
 
-        {/* Food Cards List or Empty State */}
-        {foodItems.length === 0 ? (
-          <EmptyState onAddPress={addFoodItem} />
-        ) : (
-          <View style={styles.gridContainer}>
-            {foodItems.map((item) => (
-              <View key={item.id} style={styles.gridItem}>
-                <FoodUploadCard
-                  item={item}
-                  canDelete={foodItems.length > 1}
-                  onUpdate={(updates) => updateFoodItem(item.id, updates)}
-                  onDelete={() => removeFoodItem(item.id)}
-                />
-              </View>
-            ))}
-          </View>
-        )}
+        {/* Add More Dashed Button */}
+        <AddFoodButton onPress={handleAddFoodItem} />
 
-        {/* Floating / Prominent Add Food Button */}
-        {foodItems.length > 0 && <AddFoodButton onPress={addFoodItem} />}
-
-        {/* Hostel Information Section */}
-        <View style={styles.sectionHeader}>
-          <Text
-            style={styles.sectionTitle}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.85}
-          >
-            Hostel Distribution
-          </Text>
-          <Text
-            style={styles.sectionDescription}
-            numberOfLines={2}
-            adjustsFontSizeToFit
-            minimumFontScale={0.85}
-          >
-            Specify target hostel unit and expected total students.
-          </Text>
-        </View>
-
-        <HostelInfoCard info={hostelInfo} onUpdate={updateHostelInfo} />
-
-        {/* Primary Action Button */}
+        {/* Solid Primary Update Button */}
         <PrimaryButton
-          title="Upload Today's Food"
-          iconName="upload-cloud"
-          isLoading={isUploading}
-          onPress={submitDailyFood}
+          title="Update"
+          subtitle="Update today's food details"
+          onPress={handleUpdatePress}
+          isLoading={isSubmitting}
         />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  flexContainer: {
+  safeArea: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.cardBackground,
+  },
+  topBarWrapper: {
+    paddingHorizontal: Spacing.md,
   },
   scrollView: {
     flex: 1,
+    backgroundColor: Colors.cardBackground,
   },
   scrollContent: {
-    paddingHorizontal: Spacing.md,
     paddingTop: Spacing.xs,
-    paddingBottom: Spacing.xxl,
-  },
-  sectionHeader: {
-    marginBottom: Spacing.sm + 4,
-    marginTop: Spacing.xs,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    letterSpacing: -0.3,
-  },
-  sectionDescription: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    marginTop: 2,
-  },
-  countBadge: {
-    backgroundColor: Colors.surfaceSubtle,
-    paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: 3,
-    borderRadius: Radii.full,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  countBadgeText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    paddingBottom: Spacing.xl + 8,
   },
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    marginBottom: Spacing.xs,
+    paddingHorizontal: Spacing.md,
+    rowGap: Spacing.md,
+    marginVertical: Spacing.xs,
   },
-  gridItem: {
+  gridColumn: {
     width: '48.5%',
   },
 });

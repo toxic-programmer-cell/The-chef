@@ -1,0 +1,402 @@
+import React, { useState } from 'react';
+import {
+  StyleSheet,
+  View,
+  Text,
+  Pressable,
+  Image,
+  useWindowDimensions,
+} from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Colors, Spacing, Radius, Typography, ComponentStyles } from '../theme';
+
+export interface HistoryDishItem {
+  id: string;
+  name: string;
+  quantity: string;
+  imageUri: string;
+}
+
+export interface HistoryGroup {
+  id: string;
+  dateString: string;
+  dishes: HistoryDishItem[];
+}
+
+const DEFAULT_HISTORY: HistoryGroup[] = [
+  {
+    id: 'h-1',
+    dateString: 'Tue, 20 May 2025',
+    dishes: [
+      {
+        id: 'd-1',
+        name: 'Idli',
+        quantity: '20 kg',
+        imageUri:
+          'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=300&q=80',
+      },
+      {
+        id: 'd-2',
+        name: 'Upma',
+        quantity: '15 kg',
+        imageUri:
+          'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=300&q=80',
+      },
+      {
+        id: 'd-3',
+        name: 'Banana',
+        quantity: '30 pcs',
+        imageUri:
+          'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=300&q=80',
+      },
+    ],
+  },
+  {
+    id: 'h-2',
+    dateString: 'Wed, 21 May 2025',
+    dishes: [
+      {
+        id: 'd-4',
+        name: 'Poha',
+        quantity: '18 kg',
+        imageUri:
+          'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=300&q=80',
+      },
+    ],
+  },
+  {
+    id: 'h-3',
+    dateString: 'Thu, 22 May 2025',
+    dishes: [
+      {
+        id: 'd-6',
+        name: 'Aloo Paratha',
+        quantity: '250 pcs',
+        imageUri:
+          'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=300&q=80',
+      },
+    ],
+  },
+  {
+    id: 'h-4',
+    dateString: 'Fri, 23 May 2025',
+    dishes: [
+      {
+        id: 'd-7',
+        name: 'Dosa',
+        quantity: '30 kg',
+        imageUri:
+          'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=300&q=80',
+      },
+    ],
+  },
+  {
+    id: 'h-5',
+    dateString: 'Sat, 24 May 2025',
+    dishes: [
+      {
+        id: 'd-8',
+        name: 'Puri Bhaji',
+        quantity: '35 kg',
+        imageUri:
+          'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=300&q=80',
+      },
+    ],
+  },
+];
+
+interface HistoryAccordionListProps {
+  groups?: HistoryGroup[];
+}
+
+export const HistoryAccordionList: React.FC<HistoryAccordionListProps> = ({
+  groups = DEFAULT_HISTORY,
+}) => {
+  const { width } = useWindowDimensions();
+  const isSmallDevice = width < 385;
+
+  // Expanded state map (Tue 20 May 2025 expanded by default)
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({
+    'h-1': true,
+  });
+
+  const toggleAccordion = (id: string) => {
+    setExpandedIds((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
+  return (
+    <View style={styles.container}>
+      {/* Section Title Header */}
+      <View style={styles.sectionHeader}>
+        <View style={styles.headerTitleGroup}>
+          <MaterialCommunityIcons
+            name="history"
+            size={22}
+            color={Colors.primary}
+          />
+          <Text
+            style={styles.sectionTitle}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            History
+          </Text>
+        </View>
+
+        <Text
+          style={styles.subtitleText}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+        >
+          Your uploaded items
+        </Text>
+      </View>
+
+      {/* Accordions List */}
+      <View style={styles.accordionGroup}>
+        {groups.map((group) => {
+          const isExpanded = !!expandedIds[group.id];
+          return (
+            <View key={group.id} style={styles.accordionCard}>
+              {/* Accordion Header */}
+              <Pressable
+                onPress={() => toggleAccordion(group.id)}
+                style={({ pressed }) => [
+                  styles.accordionHeader,
+                  isSmallDevice && styles.accordionHeaderSmall,
+                  isExpanded && styles.accordionHeaderExpanded,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <View style={[styles.headerLeft, isSmallDevice && styles.headerLeftSmall]}>
+                  <MaterialCommunityIcons
+                    name="calendar-month-outline"
+                    size={isSmallDevice ? 18 : 20}
+                    color={Colors.primary}
+                  />
+                  <Text
+                    style={[
+                      styles.dateTitle,
+                      isSmallDevice && styles.dateTitleSmall,
+                    ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                  >
+                    {group.dateString}
+                  </Text>
+                </View>
+
+                <MaterialCommunityIcons
+                  name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                  size={isSmallDevice ? 18 : 20}
+                  color={Colors.textPrimary}
+                />
+              </Pressable>
+
+              {/* Accordion Expanded Content */}
+              {isExpanded && (
+                <View
+                  style={[
+                    styles.expandedContent,
+                    isSmallDevice && styles.expandedContentSmall,
+                  ]}
+                >
+                  {group.dishes.map((dish, index) => (
+                    <React.Fragment key={dish.id}>
+                      <View style={styles.dishRow}>
+                        {/* Thumbnail Image */}
+                        <Image
+                          source={{ uri: dish.imageUri }}
+                          style={[
+                            styles.dishImage,
+                            isSmallDevice && styles.dishImageSmall,
+                          ]}
+                        />
+
+                        {/* Dish Name */}
+                        <Text
+                          style={[
+                            styles.dishName,
+                            isSmallDevice && styles.dishNameSmall,
+                          ]}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.75}
+                        >
+                          {dish.name}
+                        </Text>
+
+                        {/* Vertical Separator & Quantity Badge */}
+                        <View style={styles.quantityContainer}>
+                          <View
+                            style={[
+                              ComponentStyles.dividerVertical,
+                              isSmallDevice && styles.verticalDividerSmall,
+                            ]}
+                          />
+                          <Text
+                            style={[
+                              styles.quantityText,
+                              isSmallDevice && styles.quantityTextSmall,
+                            ]}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.75}
+                          >
+                            {dish.quantity}
+                          </Text>
+                        </View>
+                      </View>
+
+                      {index < group.dishes.length - 1 && (
+                        <View style={ComponentStyles.dividerHorizontal} />
+                      )}
+                    </React.Fragment>
+                  ))}
+                </View>
+              )}
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    marginHorizontal: Spacing.md,
+    marginTop: Spacing.md,
+    marginBottom: Spacing.xl,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: Spacing.md,
+  },
+  headerTitleGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: Colors.textPrimary,
+  },
+  subtitleText: {
+    ...Typography.bodySecondary,
+  },
+  accordionGroup: {
+    gap: Spacing.md - 2,
+  },
+  accordionCard: {
+    borderRadius: Radius.xl,
+    overflow: 'hidden',
+  },
+  accordionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: Colors.primaryLight,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.lg - 2,
+    borderRadius: Radius.xl,
+    borderWidth: 1,
+    borderColor: '#FCEBE1',
+  },
+  accordionHeaderSmall: {
+    paddingHorizontal: Spacing.md - 2,
+    paddingVertical: Spacing.md,
+  },
+  accordionHeaderExpanded: {
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+    borderBottomWidth: 0,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm + 2,
+    flexShrink: 1,
+    marginRight: Spacing.sm,
+  },
+  headerLeftSmall: {
+    gap: Spacing.xs + 2,
+    marginRight: Spacing.xs + 2,
+  },
+  dateTitle: {
+    ...Typography.sectionTitle,
+    flexShrink: 1,
+  },
+  dateTitleSmall: {
+    fontSize: 13.5,
+  },
+  expandedContent: {
+    backgroundColor: Colors.surface,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    borderBottomLeftRadius: Radius.xl,
+    borderBottomRightRadius: Radius.xl,
+    borderWidth: 1,
+    borderTopWidth: 0,
+    borderColor: '#FCEBE1',
+  },
+  expandedContentSmall: {
+    paddingHorizontal: Spacing.md - 2,
+  },
+  dishRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Spacing.md - 2,
+  },
+  dishImage: {
+    width: 52,
+    height: 52,
+    borderRadius: Radius.md,
+    backgroundColor: '#F1F5F9',
+  },
+  dishImageSmall: {
+    width: 44,
+    height: 44,
+    borderRadius: Radius.sm,
+  },
+  dishName: {
+    flex: 1,
+    ...Typography.sectionTitle,
+    marginLeft: Spacing.lg - 2,
+  },
+  dishNameSmall: {
+    fontSize: 13.5,
+    marginLeft: Spacing.md - 2,
+  },
+  quantityContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  verticalDividerSmall: {
+    height: 26,
+    marginRight: Spacing.md - 2,
+  },
+  quantityText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: Colors.primary,
+    minWidth: 50,
+    textAlign: 'right',
+  },
+  quantityTextSmall: {
+    fontSize: 13.5,
+    minWidth: 42,
+  },
+  pressed: {
+    opacity: 0.8,
+  },
+});

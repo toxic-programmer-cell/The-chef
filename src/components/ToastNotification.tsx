@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Radii, Spacing } from '../theme/colors';
+import { Colors, Radius, Spacing } from '../theme';
 
 interface ToastNotificationProps {
   message: string | null;
@@ -62,10 +62,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm + 4,
-    borderRadius: Radii.lg,
+    borderRadius: Radius.lg,
     gap: Spacing.sm,
     width: '100%',
-    shadowColor: Colors.shadowColor,
+    shadowColor: Colors.black,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.12,
     shadowRadius: 16,

@@ -1,59 +1,80 @@
 export const Colors = {
-  // Backgrounds
-  background: '#FAFAFA',
-  cardBackground: '#FFFFFF',
-  surfaceSubtle: '#F9FAFB',
-  surfaceHover: '#F3F4F6',
-  
-  // Brand / Accent (Orange)
-  primary: '#F97316',
-  primaryDark: '#EA580C',
-  primaryLight: '#FFF7ED',
-  primaryBorder: '#FED7AA',
-  
-  // Statuses
-  success: '#22C55E',
-  successLight: '#DCFCE7',
-  successText: '#15803D',
-  
+  // Brand & Primary Accents
+  primary: '#EA580C',          // Vibrant Orange
+  primaryLight: '#FFF7F2',     // Soft Peach surface tint
+  primarySubtle: '#FFF3E0',    // Warm light orange badge/icon background
+  primaryDark: '#C2410C',      // Deep orange hover/pressed state
+  primaryBorder: '#FCEBE1',
+
+  // Header & Navigation Dark Theme
+  headerBackground: '#3B1A08', // Dark warm espresso brown header card
+  headerText: '#FFFFFF',       // Primary header text
+  headerSubtitle: '#E8D4C8',   // Secondary warm header text
+
+  // Screen & Surface Backgrounds
+  background: '#FAF7F4',       // Off-white warm background tint
+  cardBackground: '#FFFFFF',   // Card surface background
+  surface: '#FFFFFF',          // Card white surface background
+  surfaceSubtle: '#FFF7F2',    // Subtle card background
+
+  // Typography Colors
+  textPrimary: '#361704',      // Deep warm espresso text
+  textSecondary: '#8C776B',    // Warm muted brown text
+  textMuted: '#A1A1AA',        // Neutral gray text
+  placeholder: '#A1A1AA',      // Placeholder input text
+  textInverse: '#FFFFFF',      // White text on dark surfaces
+  textWhite: '#FFFFFF',
+  successText: '#047857',
+  dangerText: '#B91C1C',
+  offlineText: '#D97706',
+
+  // Borders & Dividers
+  border: '#F0E5DC',           // Soft warm border tint
+  borderLight: '#F1E8E2',      // Subtle card border
+  borderInput: '#E4E4E7',      // Input field border
+  borderSubtle: '#F8FAFC',     // Light divider line
+
+  // Functional & Feedback Colors
+  danger: '#EF4444',           // Red indicator / error badge
+  success: '#10B981',          // Green status indicator
+  successLight: '#F0FDF4',
   offline: '#F59E0B',
   offlineLight: '#FEF3C7',
-  offlineText: '#B45309',
-  
-  danger: '#EF4444',
-  dangerLight: '#FEE2E2',
-  dangerText: '#B91C1C',
-  
-  // Typography
-  textPrimary: '#111827',
-  textSecondary: '#6B7280',
-  textMuted: '#9CA3AF',
-  placeholder: '#94A3B8',
-  placeholderLight: '#CBD5E1',
-  textWhite: '#FFFFFF',
-  
-  // Borders & Dividers
-  border: '#E5E7EB',
-  borderLight: '#F3F4F6',
-  dashedBorder: '#CBD5E1',
-  
-  // Shadows (for iOS/Web styling reference)
+  warning: '#F59E0B',          // Yellow alert
+  info: '#3B82F6',             // Blue alert
   shadowColor: '#000000',
-};
 
-export const Radii = {
+  // Neutral & Overlays
+  white: '#FFFFFF',
+  black: '#000000',
+  overlay: 'rgba(0, 0, 0, 0.4)',
+  transparent: 'transparent',
+} as const;
+
+export type ColorToken = keyof typeof Colors;
+
+// Legacy Spacing export
+export const Spacing = {
+  xxs: 2,
+  xs: 4,
   sm: 8,
   md: 12,
   lg: 16,
-  card: 20,
-  full: 9999,
-};
+  xl: 20,
+  xxl: 24,
+  xxxl: 32,
+} as const;
 
-export const Spacing = {
+// Legacy Radii export
+export const Radii = {
   xs: 4,
   sm: 8,
-  md: 16,
-  lg: 24,
-  xl: 32,
-  xxl: 40,
-};
+  md: 10,
+  lg: 14,
+  xl: 16,
+  xxl: 18,
+  card: 20,
+  header: 22,
+  tabBar: 24,
+  full: 9999,
+} as const;

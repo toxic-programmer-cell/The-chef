@@ -1,7 +1,7 @@
-import React from 'react';
-import { StyleSheet, View, Text, TextInput, useWindowDimensions } from 'react-native';
-import { FontAwesome5, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { Colors, Radii, Spacing } from '../theme/colors';
+import React, { useState } from 'react';
+import { StyleSheet, View, Text, Pressable, Modal, FlatList } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Colors, Spacing, Radius, Shadows, Typography, ComponentStyles } from '../theme';
 import { HostelInfo } from '../types';
 
 interface HostelInfoCardProps {
@@ -9,154 +9,189 @@ interface HostelInfoCardProps {
   onUpdate: (updates: Partial<HostelInfo>) => void;
 }
 
+const HOSTEL_OPTIONS = [
+  'Hostel 1 (North Block)',
+  'Hostel 2 (East Wing)',
+  'Hostel 3 (Block B)',
+  'Hostel 4 (West Wing)',
+  'Hostel 5 (South Block)',
+];
+
 export const HostelInfoCard: React.FC<HostelInfoCardProps> = ({ info, onUpdate }) => {
-  const { width } = useWindowDimensions();
-  const isSmallDevice = width < 380;
+  const [modalVisible, setModalVisible] = useState(false);
+
+  const currentHostel = info.hostelNumber || 'Hostel 3 (Block B)';
+
+  const handleSelectHostel = (hostel: string) => {
+    onUpdate({ hostelNumber: hostel });
+    setModalVisible(false);
+  };
 
   return (
-    <View style={styles.card}>
-      {/* Header Row */}
-      <View style={styles.cardHeader}>
-        <View style={styles.iconContainer}>
-          <FontAwesome5 name="building" size={16} color={Colors.primary} />
-        </View>
-        <View style={styles.headerTitleCol}>
-          <Text style={styles.cardTitle} numberOfLines={1}>Hostel Distribution</Text>
-          <Text style={styles.cardSubtitle} numberOfLines={1}>Assign target hostel and student count</Text>
-        </View>
-      </View>
-
-      {/* Two Inputs Container */}
-      <View style={[styles.inputsRow, isSmallDevice && styles.inputsColumn]}>
-        {/* Hostel Number Input */}
-        <View style={styles.inputGroup}>
-          <Text style={styles.fieldLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-            Hostel Number
-          </Text>
-          <View style={styles.inputWrapper}>
+    <>
+      <Pressable
+        onPress={() => setModalVisible(true)}
+        style={({ pressed }) => [
+          styles.cardContainer,
+          pressed && styles.pressed,
+        ]}
+      >
+        <View style={styles.leftGroup}>
+          {/* Orange Building Icon Box */}
+          <View style={ComponentStyles.iconBox}>
             <MaterialCommunityIcons
-              name="office-building-marker-outline"
-              size={16}
-              color={Colors.textSecondary}
-              style={styles.inputIcon}
+              name="office-building"
+              size={24}
+              color={Colors.primary}
             />
-            <TextInput
-              style={styles.textInput}
-              value={info.hostelNumber}
-              onChangeText={(text) => onUpdate({ hostelNumber: text })}
-              placeholder="e.g. Hostel 4"
-              placeholderTextColor={Colors.textMuted}
-            />
+          </View>
+
+          {/* Title & Subtitle */}
+          <View style={styles.titleColumn}>
+            <Text
+              style={styles.titleText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              Select Hostel
+            </Text>
+            <Text
+              style={styles.subtitleText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              {currentHostel ? currentHostel : 'Choose hostel before uploading'}
+            </Text>
           </View>
         </View>
 
-        {/* Total Students Input */}
-        <View style={styles.inputGroup}>
-          <Text style={styles.fieldLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-            Total Students
-          </Text>
-          <View style={styles.inputWrapper}>
-            <Ionicons
-              name="people-outline"
-              size={16}
-              color={Colors.textSecondary}
-              style={styles.inputIcon}
-            />
-            <TextInput
-              style={styles.textInput}
-              value={info.totalStudents}
-              onChangeText={(text) => onUpdate({ totalStudents: text })}
-              placeholder="e.g. 450"
-              keyboardType="numeric"
-              placeholderTextColor={Colors.textMuted}
+        {/* Dropdown Chevron Arrow */}
+        <MaterialCommunityIcons
+          name="chevron-down"
+          size={22}
+          color={Colors.textPrimary}
+        />
+      </Pressable>
+
+      {/* Hostel Selection Modal */}
+      <Modal
+        visible={modalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <Pressable style={styles.modalOverlay} onPress={() => setModalVisible(false)}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Select Target Hostel</Text>
+            <FlatList
+              data={HOSTEL_OPTIONS}
+              keyExtractor={(item) => item}
+              renderItem={({ item }) => (
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.optionRow,
+                    item === currentHostel && styles.selectedOptionRow,
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={() => handleSelectHostel(item)}
+                >
+                  <MaterialCommunityIcons
+                    name="office-building-marker-outline"
+                    size={20}
+                    color={item === currentHostel ? Colors.primary : Colors.textSecondary}
+                  />
+                  <Text
+                    style={[
+                      styles.optionText,
+                      item === currentHostel && styles.selectedOptionText,
+                    ]}
+                  >
+                    {item}
+                  </Text>
+                </Pressable>
+              )}
             />
           </View>
-        </View>
-      </View>
-    </View>
+        </Pressable>
+      </Modal>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: Colors.cardBackground,
-    borderRadius: Radii.card,
-    padding: Spacing.md,
-    marginBottom: Spacing.lg,
-    shadowColor: Colors.shadowColor,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
-    borderWidth: 1,
-    borderColor: '#F1F5F9',
-    overflow: 'hidden',
-  },
-  cardHeader: {
+  cardContainer: {
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.xxl,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.lg,
+    marginHorizontal: Spacing.md,
+    marginTop: Spacing.xs,
+    marginBottom: Spacing.xs + 2,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm + 2,
-    marginBottom: Spacing.sm + 4,
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: Colors.border,
+    ...Shadows.none,
   },
-  iconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: Radii.md,
-    backgroundColor: Colors.primaryLight,
+  leftGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    flex: 1,
+  },
+  titleColumn: {
+    justifyContent: 'center',
+    flex: 1,
+  },
+  titleText: {
+    ...Typography.sectionTitle,
+  },
+  subtitleText: {
+    ...Typography.bodySecondary,
+    marginTop: 2,
+  },
+  pressed: {
+    opacity: 0.8,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: Colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.primaryBorder,
+    padding: Spacing.md,
   },
-  headerTitleCol: {
-    flex: 1,
+  modalContent: {
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.xxl,
+    width: '100%',
+    maxWidth: 340,
+    padding: Spacing.md,
+    maxHeight: 320,
   },
-  cardTitle: {
-    fontSize: 15,
-    fontWeight: '700',
+  modalTitle: {
+    ...Typography.buttonTitle,
     color: Colors.textPrimary,
-    letterSpacing: -0.2,
+    marginBottom: Spacing.md,
   },
-  cardSubtitle: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 1,
-  },
-  inputsRow: {
-    flexDirection: 'row',
-    gap: Spacing.sm + 2,
-  },
-  inputsColumn: {
-    flexDirection: 'column',
-  },
-  inputGroup: {
-    flex: 1,
-    gap: Spacing.xs,
-  },
-  fieldLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-    marginLeft: 2,
-  },
-  inputWrapper: {
+  optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: Spacing.sm + 2,
-    height: 42,
-    overflow: 'hidden',
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.md - 2,
+    borderRadius: Radius.md,
+    gap: Spacing.md,
   },
-  inputIcon: {
-    marginRight: Spacing.xs + 2,
+  selectedOptionRow: {
+    backgroundColor: Colors.primaryLight,
   },
-  textInput: {
-    flex: 1,
-    fontSize: 13,
-    color: Colors.textPrimary,
-    fontWeight: '500',
+  optionText: {
+    ...Typography.bodyPrimary,
+  },
+  selectedOptionText: {
+    color: Colors.primary,
+    fontWeight: '700',
   },
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, Pressable, View } from 'react-native';
-import { Colors, Radii, Spacing } from '../theme/colors';
+import { Colors, Radius, Spacing } from '../theme';
 import { ChefStatus } from '../types';
 
 interface StatusBadgeProps {
@@ -9,7 +9,7 @@ interface StatusBadgeProps {
 }
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, onToggle }) => {
-  const isActive = status === 'active';
+  const isActive = status === 'On Duty' || status === 'active';
 
   return (
     <Pressable
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: Spacing.sm + 4,
     paddingVertical: Spacing.xs + 2,
-    borderRadius: Radii.full,
+    borderRadius: Radius.full,
     borderWidth: 1,
   },
   activeBg: {

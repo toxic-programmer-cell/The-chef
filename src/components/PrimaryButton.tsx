@@ -6,23 +6,25 @@ import {
   ActivityIndicator,
   View,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
-import { Colors, Radii, Spacing } from '../theme/colors';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Colors, Spacing, Radius, Shadows, Typography } from '../theme';
 
 interface PrimaryButtonProps {
   title: string;
+  subtitle?: string;
   onPress: () => void;
   isLoading?: boolean;
   disabled?: boolean;
-  iconName?: keyof typeof Feather.glyphMap;
+  iconName?: keyof typeof MaterialCommunityIcons.glyphMap;
 }
 
 export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   title,
+  subtitle,
   onPress,
   isLoading = false,
   disabled = false,
-  iconName = 'upload-cloud',
+  iconName = 'bell-outline',
 }) => {
   const isInteractive = !isLoading && !disabled;
 
@@ -39,13 +41,18 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
     >
       {isLoading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="small" color={Colors.textWhite} />
-          <Text style={styles.buttonText}>Uploading Meal Menu...</Text>
+          <ActivityIndicator size="small" color={Colors.white} />
+          <Text style={Typography.buttonTitle}>Updating...</Text>
         </View>
       ) : (
         <View style={styles.contentContainer}>
-          {iconName && <Feather name={iconName} size={20} color={Colors.textWhite} />}
-          <Text style={styles.buttonText}>{title}</Text>
+          <View style={styles.titleRow}>
+            {iconName && (
+              <MaterialCommunityIcons name={iconName} size={20} color={Colors.white} />
+            )}
+            <Text style={Typography.buttonTitle}>{title}</Text>
+          </View>
+          {subtitle && <Text style={Typography.buttonSubtitle}>{subtitle}</Text>}
         </View>
       )}
     </Pressable>
@@ -55,33 +62,29 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
 const styles = StyleSheet.create({
   button: {
     backgroundColor: Colors.primary,
-    borderRadius: Radii.lg,
-    height: 56,
+    borderRadius: Radius.xl,
+    paddingVertical: Spacing.lg - 2,
+    paddingHorizontal: Spacing.xxl,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 12,
-    elevation: 4,
+    ...Shadows.button,
+    marginHorizontal: Spacing.md,
     marginBottom: Spacing.xl,
   },
   contentContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.xxs,
+  },
+  titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm + 2,
+    gap: Spacing.sm,
   },
   loadingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm + 2,
-  },
-  buttonText: {
-    color: Colors.textWhite,
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.3,
+    gap: Spacing.sm,
   },
   disabled: {
     opacity: 0.65,

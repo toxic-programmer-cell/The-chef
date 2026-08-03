@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View, Text, Pressable } from 'react-native';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
-import { Colors, Radii, Spacing } from '../theme/colors';
+import { Colors, Radius, Spacing } from '../theme';
 
 interface EmptyStateProps {
   title?: string;
@@ -27,7 +27,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           onPress={onAddPress}
           style={({ pressed }) => [styles.actionBtn, pressed && styles.pressed]}
         >
-          <Feather name="plus" size={16} color={Colors.textWhite} />
+          <Feather name="plus" size={16} color={Colors.white} />
           <Text style={styles.actionBtnText}>Add First Item</Text>
         </Pressable>
       )}
@@ -37,15 +37,15 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.cardBackground,
-    borderRadius: Radii.card,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.card,
     padding: Spacing.xl,
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: Spacing.md,
     borderWidth: 1,
     borderColor: Colors.borderLight,
-    shadowColor: Colors.shadowColor,
+    shadowColor: Colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.04,
     shadowRadius: 12,
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 64,
     height: 64,
-    borderRadius: Radii.full,
+    borderRadius: Radius.full,
     backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
@@ -84,10 +84,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm + 2,
-    borderRadius: Radii.lg,
+    borderRadius: Radius.lg,
   },
   actionBtnText: {
-    color: Colors.textWhite,
+    color: Colors.white,
     fontSize: 14,
     fontWeight: '700',
   },

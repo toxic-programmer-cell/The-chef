@@ -1,6 +1,46 @@
+export type ChefStatus = 'On Duty' | 'Off Duty' | 'active' | 'offline';
+
+export type MealCategory = 'All Meals' | 'Lunch' | 'Dinner' | 'Breakfast';
+export type OrderCategory = 'All Orders' | 'Lunch' | 'Dinner' | 'Breakfast';
+
+export type RecordStatus = 'Synced' | 'Verified';
+export type OrderStatus = 'Preparing' | 'Prepared' | 'Pending';
+
+export interface PreparedDish {
+  id: string;
+  name: string;
+  quantity: string;
+  imageUri: string;
+}
+
+export interface FoodUploadRecord {
+  id: string;
+  logId: string;
+  mealType: 'Lunch' | 'Dinner' | 'Breakfast';
+  status: RecordStatus;
+  hostelName: string;
+  timeString: string;
+  dateString: string;
+  totalStudents: number;
+  dishes: PreparedDish[];
+  totalQuantityKg: number;
+  isExpanded?: boolean;
+}
+
+export interface StudentOrder {
+  id: string;
+  orderId: string;
+  hostelName: string;
+  studentsCount: number;
+  mealType: 'Lunch' | 'Dinner' | 'Breakfast';
+  timeString: string;
+  status: OrderStatus;
+  dishes: PreparedDish[];
+}
+
 export interface FoodItem {
   id: string;
-  itemNumber: number;
+  itemNumber?: number;
   name: string;
   quantity: string;
   imageUri?: string | null;
@@ -8,10 +48,9 @@ export interface FoodItem {
 
 export interface HostelInfo {
   hostelNumber: string;
-  totalStudents: string;
+  totalStudents?: string;
+  capacity?: number;
 }
-
-export type ChefStatus = 'active' | 'offline';
 
 export interface UploadHistoryItem {
   id: string;
@@ -20,12 +59,4 @@ export interface UploadHistoryItem {
   hostelInfo: HostelInfo;
   foodItems: FoodItem[];
   status: 'Completed' | 'Pending';
-}
-
-export interface MenuItem {
-  id: string;
-  day: string;
-  mealType: 'Breakfast' | 'Lunch' | 'Dinner' | 'Snacks';
-  title: string;
-  description: string;
 }
