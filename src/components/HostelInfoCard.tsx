@@ -123,11 +123,12 @@ export const HostelInfoCard: React.FC<HostelInfoCardProps> = ({ info, onUpdate }
 const styles = StyleSheet.create({
   cardContainer: {
     backgroundColor: Colors.surface,
-    borderRadius: Radius.xxl,
+    borderRadius: Radius.sm,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.lg,
     marginHorizontal: Spacing.md,
     marginTop: Spacing.xs,
+    // marginTop: 0,
     marginBottom: Spacing.xs + 2,
     flexDirection: 'row',
     alignItems: 'center',

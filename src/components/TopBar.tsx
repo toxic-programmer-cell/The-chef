@@ -103,7 +103,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 const styles = StyleSheet.create({
   outerWrapper: {
     paddingTop: Spacing.xs,
-    paddingBottom: 0,
+    paddingBottom: 2,
     backgroundColor: Colors.background,
   },
   cardContainer: {

@@ -2,35 +2,32 @@ import React, { useState } from 'react';
 import { StyleSheet, ScrollView, View, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, Spacing } from '../../src/theme';
-// import { TopBar } from '../../src/components/TopBar';
-import { DateSelector } from '../../src/components/DateSelector';
-import { MealTimeFilter } from '../../src/components/MealTimeFilter';
+import { MealTimeFilter, MealTimeType } from '../../src/components/MealTimeFilter';
 import { HostelInfoCard } from '../../src/components/HostelInfoCard';
 import { FoodUploadCard } from '../../src/components/FoodUploadCard';
 import { AddFoodButton } from '../../src/components/AddFoodButton';
 import { PrimaryButton } from '../../src/components/PrimaryButton';
-// import { BottomNavigation } from '../../src/components/BottomNavigation';
-import { ChefStatus, HostelInfo, FoodItem } from '../../src/types';
+import { HostelInfo, FoodItem } from '../../src/types';
+import { MealApi } from '../../src/api/meal.api';
+import { useChefStore } from '../../src/store/useChefStore';
+
+const INITIAL_FOOD_ITEMS: FoodItem[] = [
+  { id: '1', itemNumber: 1, name: '', quantity: '', imageUri: undefined },
+  { id: '2', itemNumber: 2, name: '', quantity: '', imageUri: undefined },
+  { id: '3', itemNumber: 3, name: '', quantity: '', imageUri: undefined },
+  { id: '4', itemNumber: 4, name: '', quantity: '', imageUri: undefined },
+];
 
 export default function HomeScreen() {
-  const [chefStatus, setChefStatus] = useState<ChefStatus>('On Duty');
+  const { showToast } = useChefStore();
+  const [selectedMeal, setSelectedMeal] = useState<MealTimeType>('Morning');
   const [hostelInfo, setHostelInfo] = useState<HostelInfo>({
     hostelNumber: 'Hostel 3 (Block B)',
     capacity: 250,
   });
 
-  const [foodItems, setFoodItems] = useState<FoodItem[]>([
-    { id: '1', itemNumber: 1, name: '', quantity: '', imageUri: undefined },
-    { id: '2', itemNumber: 2, name: '', quantity: '', imageUri: undefined },
-    { id: '3', itemNumber: 3, name: '', quantity: '', imageUri: undefined },
-    { id: '4', itemNumber: 4, name: '', quantity: '', imageUri: undefined }
-  ]);
-
+  const [foodItems, setFoodItems] = useState<FoodItem[]>(INITIAL_FOOD_ITEMS);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleToggleStatus = () => {
-    setChefStatus((prev) => (prev === 'On Duty' ? 'Off Duty' : 'On Duty'));
-  };
 
   const handleHostelUpdate = (updates: Partial<HostelInfo>) => {
     setHostelInfo((prev) => ({ ...prev, ...updates }));
@@ -61,16 +58,112 @@ export default function HomeScreen() {
     setFoodItems((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const handleUpdatePress = () => {
-    setIsSubmitting(true);
-    setTimeout(() => {
+  const handleUpdatePress = async () => {
+    if (isSubmitting) return;
+
+    // 1. Validate every food card
+    const nonCompletelyEmptyItems: { item: FoodItem; cardIndex: number }[] = [];
+
+    foodItems.forEach((item, index) => {
+      const hasName = Boolean(item.name && item.name.trim());
+      const hasQty = Boolean(item.quantity && item.quantity.toString().trim());
+      const hasImage = Boolean(item.imageUri);
+
+      // Ignore completely empty cards
+      if (!hasName && !hasQty && !hasImage) {
+        return;
+      }
+
+      nonCompletelyEmptyItems.push({ item, cardIndex: index + 1 });
+    });
+
+    if (nonCompletelyEmptyItems.length === 0) {
+      const errorMsg = 'Please fill in at least one food card with an image, food name, and quantity.';
+      showToast(errorMsg, 'error');
+      Alert.alert('Validation Error', errorMsg);
+      return;
+    }
+
+    // Verify each non-empty card has all required fields: image, food name, and quantity
+    for (const { item, cardIndex } of nonCompletelyEmptyItems) {
+      const hasName = Boolean(item.name && item.name.trim());
+      const hasQty = Boolean(item.quantity && item.quantity.toString().trim());
+      const hasImage = Boolean(item.imageUri);
+
+      if (!hasImage) {
+        const errorMsg = `Food item #${cardIndex} is missing an image. Please attach an image.`;
+        showToast(errorMsg, 'error');
+        Alert.alert('Validation Error', errorMsg);
+        return;
+      }
+      if (!hasName) {
+        const errorMsg = `Food item #${cardIndex} is missing a food name. Please enter a name.`;
+        showToast(errorMsg, 'error');
+        Alert.alert('Validation Error', errorMsg);
+        return;
+      }
+      if (!hasQty) {
+        const errorMsg = `Food item #${cardIndex} is missing a quantity. Please enter a quantity.`;
+        showToast(errorMsg, 'error');
+        Alert.alert('Validation Error', errorMsg);
+        return;
+      }
+    }
+
+    const validFoods = nonCompletelyEmptyItems.map((n) => n.item);
+
+    const getLocalTodayDate = (): string => {
+      const d = new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+
+    // Get current local device date string (YYYY-MM-DD)
+    const todayDate = getLocalTodayDate();
+    const targetHostel = hostelInfo.hostelNumber || 'Hostel 3 (Block B)';
+
+    try {
+      setIsSubmitting(true);
+
+      const response = await MealApi.uploadMealRecord({
+        hostelId: targetHostel,
+        mealTime: selectedMeal,
+        date: todayDate,
+        foods: validFoods.map((f) => ({
+          name: f.name.trim(),
+          quantity: f.quantity.trim(),
+          imageUri: f.imageUri,
+        })),
+      });
+
+      if (response && (response.success || response)) {
+        showToast('Food upload record created successfully!', 'success');
+        // Alert.alert('Success', "Today's food details updated successfully!");
+
+        // Reset the entire upload form to default state
+        setFoodItems([
+          { id: '1', itemNumber: 1, name: '', quantity: '', imageUri: undefined },
+          { id: '2', itemNumber: 2, name: '', quantity: '', imageUri: undefined },
+          { id: '3', itemNumber: 3, name: '', quantity: '', imageUri: undefined },
+          { id: '4', itemNumber: 4, name: '', quantity: '', imageUri: undefined },
+        ]);
+      }
+    } catch (error: any) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Failed to upload food items. Please check network connection and try again.';
+      showToast(errorMessage, 'error');
+      Alert.alert('Upload Failed', errorMessage);
+    } finally {
       setIsSubmitting(false);
-      Alert.alert('Success', "Today's food details updated successfully!");
-    }, 1200);
+    }
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.safeArea} edges={['left', 'right']}>
 
       <ScrollView
         style={styles.scrollView}
@@ -82,7 +175,10 @@ export default function HomeScreen() {
         <HostelInfoCard info={hostelInfo} onUpdate={handleHostelUpdate} />
 
         {/* Meal Time Filter (Morning, Afternoon, Evening) */}
-        <MealTimeFilter />
+        <MealTimeFilter
+          selectedMeal={selectedMeal}
+          onSelectMeal={setSelectedMeal}
+        />
 
         {/* 2-Column Responsive Food Upload Grid */}
         <View style={styles.gridContainer}>
@@ -107,6 +203,7 @@ export default function HomeScreen() {
           subtitle="Update today's food details"
           onPress={handleUpdatePress}
           isLoading={isSubmitting}
+          disabled={isSubmitting}
         />
       </ScrollView>
     </SafeAreaView>
@@ -126,7 +223,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.cardBackground,
   },
   scrollContent: {
-    paddingTop: Spacing.xs,
+    // paddingTop: Spacing.xs,
+    paddingTop: 0,
     paddingBottom: Spacing.xl + 8,
   },
   gridContainer: {
@@ -141,3 +239,4 @@ const styles = StyleSheet.create({
     width: '48.5%',
   },
 });
+

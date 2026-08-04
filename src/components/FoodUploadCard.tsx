@@ -129,6 +129,9 @@ export const FoodUploadCard: React.FC<FoodUploadCardProps> = ({
             placeholderTextColor={Colors.placeholder}
             keyboardType="numeric"
           />
+          <View style={ComponentStyles.unitBadge}>
+            <Text style={styles.unitText}>kg</Text>
+          </View>
         </View>
       </View>
     </View>
@@ -141,6 +144,8 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   imageContainer: {
+    width: 90,
+    height: 90,
     position: 'relative',
     padding: 10,
     borderRadius: Radius.lg,

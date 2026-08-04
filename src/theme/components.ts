@@ -55,7 +55,7 @@ export const ComponentStyles = StyleSheet.create({
   // Badges & Pills
   unitBadge: {
     backgroundColor: Colors.primarySubtle,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm + 1,
     borderLeftWidth: 1,
     borderColor: Colors.borderInput,

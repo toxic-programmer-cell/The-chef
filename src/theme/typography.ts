@@ -60,7 +60,7 @@ export const Typography = StyleSheet.create({
     color: Colors.textPrimary,
   },
   unitText: {
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: '600',
     color: Colors.textPrimary,
   },

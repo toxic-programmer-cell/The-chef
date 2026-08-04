@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   accordionCard: {
-    borderRadius: Radius.xl,
+    borderRadius: Radius.sm,
     overflow: 'hidden',
   },
   headerBar: {
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.lg - 2,
-    borderRadius: Radius.xl,
+    borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: Colors.border,
     ...Shadows.card,

@@ -1,0 +1,91 @@
+import { HistoryGroup, HistoryDishItem } from '../components/HistoryAccordionList';
+import { apiClient } from '../api/client';
+
+export interface BackendMealRecord {
+  id: string;
+  hostelId?: string | null;
+  mealTime?: string | null;
+  mealName?: string;
+  name?: string;
+  imageUrl?: string;
+  image?: string;
+  quantity: number | string;
+  mealDate?: string;
+  date?: string;
+  createdBy?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+const getAbsoluteImageUrl = (url?: string | null): string => {
+  if (!url) {
+    return 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=300&q=80';
+  }
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
+  }
+  const baseURL = apiClient.defaults.baseURL || 'http://10.202.101.123:5000/api';
+  const origin = baseURL.replace(/\/api\/?$/, '');
+  const cleanPath = url.startsWith('/') ? url : `/${url}`;
+  return `${origin}${cleanPath}`;
+};
+
+const formatDateString = (rawDate: string): string => {
+  try {
+    const parts = rawDate.split('T')[0].split('-');
+    if (parts.length === 3) {
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      const d = new Date(year, month, day);
+      const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()];
+      const monthName = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      ][d.getMonth()];
+      return `${dayName}, ${day} ${monthName} ${year}`;
+    }
+  } catch {}
+  return rawDate;
+};
+
+export const transformBackendRecordsToHistoryGroups = (
+  records: BackendMealRecord[]
+): HistoryGroup[] => {
+  if (!Array.isArray(records) || records.length === 0) {
+    return [];
+  }
+
+  const groupMap: Record<string, HistoryDishItem[]> = {};
+  const dateStringMap: Record<string, string> = {};
+
+  records.forEach((record) => {
+    const rawDate = (record.mealDate || record.date || new Date().toISOString().split('T')[0]).split('T')[0];
+
+    if (!groupMap[rawDate]) {
+      groupMap[rawDate] = [];
+      dateStringMap[rawDate] = formatDateString(rawDate);
+    }
+
+    const dishName = record.mealName || record.name || 'Food Item';
+    const dishQty = typeof record.quantity === 'number'
+      ? `${record.quantity} kg`
+      : record.quantity || '1 Serving';
+    const dishImage = getAbsoluteImageUrl(record.imageUrl || record.image);
+
+    groupMap[rawDate].push({
+      id: record.id || `dish-${Date.now()}-${Math.random()}`,
+      name: dishName,
+      quantity: dishQty,
+      imageUri: dishImage,
+    });
+  });
+
+  const sortedDates = Object.keys(groupMap).sort((a, b) => (a < b ? 1 : -1));
+
+  return sortedDates.map((dateKey) => ({
+    id: `group-${dateKey}`,
+    dateString: dateStringMap[dateKey] || dateKey,
+    dishes: groupMap[dateKey],
+  }));
+};

@@ -12,6 +12,7 @@ export interface DateItem {
 }
 
 interface DateSelectorProps {
+  initialDate?: Date;
   onDateSelect?: (date: DateItem) => void;
 }
 
@@ -22,9 +23,21 @@ const MONTH_NAMES = [
 
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export const DateSelector: React.FC<DateSelectorProps> = ({ onDateSelect }) => {
-  // Current active date (defaults to May 20, 2025 as in design)
-  const [currentDate, setCurrentDate] = useState<Date>(new Date(2025, 4, 20));
+export const DateSelector: React.FC<DateSelectorProps> = ({ initialDate, onDateSelect }) => {
+  // Current active date (defaults to device today's local date)
+  const [currentDate, setCurrentDate] = useState<Date>(initialDate || new Date());
+
+  const createDateItem = (d: Date): DateItem => {
+    const dayName = SHORT_DAYS[d.getDay()];
+    const monthName = MONTH_NAMES[d.getMonth()].slice(0, 3);
+    return {
+      day: dayName,
+      date: d.getDate(),
+      month: d.getMonth(),
+      year: d.getFullYear(),
+      fullDateString: `${dayName}, ${d.getDate()} ${monthName} ${d.getFullYear()}`,
+    };
+  };
 
   // Compute 7 days of the current week (Sun to Sat)
   const getWeekDays = (refDate: Date): DateItem[] => {
@@ -36,15 +49,7 @@ export const DateSelector: React.FC<DateSelectorProps> = ({ onDateSelect }) => {
     for (let i = 0; i < 7; i++) {
       const d = new Date(sunday);
       d.setDate(sunday.getDate() + i);
-      const dayName = SHORT_DAYS[d.getDay()];
-      const monthName = MONTH_NAMES[d.getMonth()].slice(0, 3);
-      week.push({
-        day: dayName,
-        date: d.getDate(),
-        month: d.getMonth(),
-        year: d.getFullYear(),
-        fullDateString: `${dayName}, ${d.getDate()} ${monthName} ${d.getFullYear()}`,
-      });
+      week.push(createDateItem(d));
     }
     return week;
   };
@@ -52,15 +57,31 @@ export const DateSelector: React.FC<DateSelectorProps> = ({ onDateSelect }) => {
   const days = getWeekDays(currentDate);
 
   const handlePrevMonth = () => {
-    const prev = new Date(currentDate);
-    prev.setMonth(currentDate.getMonth() - 1);
-    setCurrentDate(prev);
+    const newDate = new Date(currentDate);
+    const dayNum = currentDate.getDate();
+    newDate.setMonth(currentDate.getMonth() - 1);
+
+    const maxDays = new Date(newDate.getFullYear(), newDate.getMonth() + 1, 0).getDate();
+    newDate.setDate(Math.min(dayNum, maxDays));
+
+    setCurrentDate(newDate);
+    if (onDateSelect) {
+      onDateSelect(createDateItem(newDate));
+    }
   };
 
   const handleNextMonth = () => {
-    const next = new Date(currentDate);
-    next.setMonth(currentDate.getMonth() + 1);
-    setCurrentDate(next);
+    const newDate = new Date(currentDate);
+    const dayNum = currentDate.getDate();
+    newDate.setMonth(currentDate.getMonth() + 1);
+
+    const maxDays = new Date(newDate.getFullYear(), newDate.getMonth() + 1, 0).getDate();
+    newDate.setDate(Math.min(dayNum, maxDays));
+
+    setCurrentDate(newDate);
+    if (onDateSelect) {
+      onDateSelect(createDateItem(newDate));
+    }
   };
 
   const handleSelectDate = (item: DateItem) => {
@@ -182,7 +203,7 @@ export const DateSelector: React.FC<DateSelectorProps> = ({ onDateSelect }) => {
 const styles = StyleSheet.create({
   cardContainer: {
     backgroundColor: Colors.surface,
-    borderRadius: Radius.xxl,
+    borderRadius: Radius.sm,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.lg,
     marginHorizontal: Spacing.md,

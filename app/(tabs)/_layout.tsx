@@ -48,7 +48,7 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.cardBackground,
+    backgroundColor: Colors.background,
   },
   container: {
     flex: 1,
