@@ -116,6 +116,8 @@ export const HistoryAccordionList: React.FC<HistoryAccordionListProps> = ({
   const { width } = useWindowDimensions();
   const isSmallDevice = width < 385;
 
+  console.log(groups)
+
   // Expanded state map (Tue 20 May 2025 expanded by default)
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({
     'h-1': true,
@@ -160,8 +162,8 @@ export const HistoryAccordionList: React.FC<HistoryAccordionListProps> = ({
 
       {/* Accordions List */}
       <View style={styles.accordionGroup}>
-        {groups.map((group) => {
-          const isExpanded = !!expandedIds[group.id];
+        {groups.map((group, index) => {
+          const isExpanded = expandedIds[group.id] !== undefined ? expandedIds[group.id] : true;
           return (
             <View key={group.id} style={styles.accordionCard}>
               {/* Accordion Header */}

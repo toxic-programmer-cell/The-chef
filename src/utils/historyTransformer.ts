@@ -5,6 +5,7 @@ export interface BackendMealRecord {
   id: string;
   hostelId?: string | null;
   mealTime?: string | null;
+  foodName?: string;
   mealName?: string;
   name?: string;
   imageUrl?: string;
@@ -68,7 +69,7 @@ export const transformBackendRecordsToHistoryGroups = (
       dateStringMap[rawDate] = formatDateString(rawDate);
     }
 
-    const dishName = record.mealName || record.name || 'Food Item';
+    const dishName = record.foodName || record.mealName || record.name || 'Food Item';
     const dishQty = typeof record.quantity === 'number'
       ? String(record.quantity)
       : record.quantity || '1';

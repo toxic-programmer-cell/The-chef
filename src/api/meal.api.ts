@@ -3,7 +3,6 @@ import {
   MealUploadRequest,
   MealUploadResponse,
   HistoryQueryParams,
-  HistoryGroupResponse,
 } from './types';
 import { Platform } from 'react-native';
 
@@ -55,7 +54,7 @@ export const MealApi = {
     formData.append('foods', JSON.stringify(foodsMetadata));
 
     const response = await apiClient.post<MealUploadResponse>(
-      '/meals',
+      '/chef/meals',
       formData
     );
 
@@ -65,7 +64,7 @@ export const MealApi = {
   getMealHistory: async (
     params: HistoryQueryParams = {}
   ): Promise<{ data: any[]; pagination?: any }> => {
-    const response = await apiClient.get('/meals', { params });
+    const response = await apiClient.get('/chef/meals', { params });
 
     if (Array.isArray(response.data)) {
       return { data: response.data };
@@ -75,5 +74,17 @@ export const MealApi = {
       pagination: response.data.pagination,
     };
   },
-};
 
+  updateChefMealRecord: async (
+    id: string,
+    updates: { foodName?: string; quantity?: number; unit?: string; imageUrl?: string; status?: string }
+  ): Promise<any> => {
+    const response = await apiClient.put(`/chef/meals/${id}`, updates);
+    return response.data;
+  },
+
+  deleteChefMealRecord: async (id: string): Promise<any> => {
+    const response = await apiClient.delete(`/chef/meals/${id}`);
+    return response.data;
+  },
+};
