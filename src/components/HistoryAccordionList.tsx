@@ -110,13 +110,28 @@ interface HistoryAccordionListProps {
   groups?: HistoryGroup[];
 }
 
+const DEFAULT_FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=300&q=80';
+const DishImageItem: React.FC<{ imageUri: string; isSmallDevice: boolean }> = ({ imageUri, isSmallDevice }) => {
+  const [currentUri, setCurrentUri] = useState<string>(imageUri || DEFAULT_FALLBACK_IMAGE);
+  return (
+    <Image
+      source={{ uri: currentUri }}
+      // onError={() => setCurrentUri(DEFAULT_FALLBACK_IMAGE)}
+      style={[
+        styles.dishImage,
+        isSmallDevice && styles.dishImageSmall,
+      ]}
+    />
+  );
+};
+
 export const HistoryAccordionList: React.FC<HistoryAccordionListProps> = ({
   groups = DEFAULT_HISTORY,
 }) => {
   const { width } = useWindowDimensions();
   const isSmallDevice = width < 385;
 
-  console.log(groups)
+  // console.log(groups)
 
   // Expanded state map (Tue 20 May 2025 expanded by default)
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({
@@ -214,13 +229,14 @@ export const HistoryAccordionList: React.FC<HistoryAccordionListProps> = ({
                     <React.Fragment key={dish.id}>
                       <View style={styles.dishRow}>
                         {/* Thumbnail Image */}
-                        <Image
+                        {/* <Image
                           source={{ uri: dish.imageUri }}
                           style={[
                             styles.dishImage,
                             isSmallDevice && styles.dishImageSmall,
                           ]}
-                        />
+                        /> */}
+                        <DishImageItem imageUri={dish.imageUri} isSmallDevice={isSmallDevice} />
 
                         {/* Dish Name */}
                         <Text
