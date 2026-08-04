@@ -3,6 +3,7 @@ import { StyleSheet, View, Text, Pressable, Image } from 'react-native';
 import { Colors, Spacing, Radius, Shadows, Typography } from '../theme';
 import { ChefStatus } from '../types';
 import { ProfileModal } from './ProfileModal';
+import { useAuth } from '../auth/useAuth';
 
 interface TopBarProps {
   title?: string;
@@ -18,12 +19,15 @@ interface TopBarProps {
 export const TopBar: React.FC<TopBarProps> = ({
   title = 'Chef Side',
   subtitle,
-  chefName = 'Chef Marco Rossi',
+  chefName,
   status,
   onToggleStatus,
   onProfilePress,
 }) => {
+  const { currentUser } = useAuth();
   const [profileModalVisible, setProfileModalVisible] = useState(false);
+
+  const activeChefName = chefName || currentUser?.name || 'Chef Marco Rossi';
 
   const handleAvatarPress = () => {
     setProfileModalVisible(true);
@@ -92,7 +96,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       <ProfileModal
         visible={profileModalVisible}
         onClose={() => setProfileModalVisible(false)}
-        chefName={chefName}
+        chefName={activeChefName}
         status={status}
         onToggleStatus={onToggleStatus}
       />
@@ -103,8 +107,8 @@ export const TopBar: React.FC<TopBarProps> = ({
 const styles = StyleSheet.create({
   outerWrapper: {
     paddingTop: Spacing.xs,
-    paddingBottom: 2,
-    backgroundColor: Colors.background,
+    paddingBottom: 5,
+    backgroundColor: Colors.cardBackground,
   },
   cardContainer: {
     flexDirection: 'row',

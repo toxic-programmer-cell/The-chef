@@ -40,12 +40,12 @@ export const Typography = StyleSheet.create({
     color: Colors.textSecondary,
   },
   buttonTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
     color: Colors.white,
   },
   buttonSubtitle: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: '400',
     color: 'rgba(255, 255, 255, 0.9)',
   },

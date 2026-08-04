@@ -41,7 +41,7 @@ export const HostelInfoCard: React.FC<HostelInfoCardProps> = ({ info, onUpdate }
           <View style={ComponentStyles.iconBox}>
             <MaterialCommunityIcons
               name="office-building"
-              size={24}
+              size={34}
               color={Colors.primary}
             />
           </View>
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.lg,
+    paddingVertical: Spacing.sm,
     marginHorizontal: Spacing.md,
     marginTop: Spacing.xs,
     // marginTop: 0,
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   leftGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.md,
+    gap: Spacing.sm,
     flex: 1,
   },
   titleColumn: {

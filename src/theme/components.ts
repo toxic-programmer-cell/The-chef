@@ -9,7 +9,8 @@ export const ComponentStyles = StyleSheet.create({
   cardBase: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.card,
-    padding: Spacing.lg,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
     borderWidth: 1,
     borderColor: Colors.borderLight,
     ...Shadows.none,
@@ -27,8 +28,8 @@ export const ComponentStyles = StyleSheet.create({
   iconBox: {
     width: 44,
     height: 44,
-    borderRadius: Radius.md + 2,
-    backgroundColor: Colors.primarySubtle,
+    // borderRadius: Radius.md + 2,
+    // backgroundColor: Colors.primarySubtle,
     justifyContent: 'center',
     alignItems: 'center',
   },

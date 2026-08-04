@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   StyleSheet,
   View,
@@ -7,11 +7,12 @@ import {
   Pressable,
   Image,
   Alert,
+  Modal,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { Colors, Spacing, Radius, Shadows, Typography, ComponentStyles } from '../theme';
-import { FoodItem } from '../types';
+import { FoodItem, QuantityUnit } from '../types';
 
 interface FoodUploadCardProps {
   item: FoodItem;
@@ -20,12 +21,20 @@ interface FoodUploadCardProps {
   onDelete?: () => void;
 }
 
+const UNIT_OPTIONS: { label: string; value: QuantityUnit; icon: keyof typeof MaterialCommunityIcons.glyphMap }[] = [
+  { label: 'Kg (Kilogram)', value: 'kg', icon: 'scale-balance' },
+  { label: 'Pieces (Pcs)', value: 'pieces', icon: 'shape-outline' },
+  { label: 'Liters (L)', value: 'liters', icon: 'cup-water' },
+];
+
 export const FoodUploadCard: React.FC<FoodUploadCardProps> = ({
   item,
   canDelete = false,
   onUpdate,
   onDelete,
 }) => {
+  const [unitModalVisible, setUnitModalVisible] = useState(false);
+
   const handlePickImage = async () => {
     Alert.alert(
       'Upload Meal Image',
@@ -74,6 +83,20 @@ export const FoodUploadCard: React.FC<FoodUploadCardProps> = ({
     );
   };
 
+  const getDisplayUnitText = (unit?: string): string => {
+    const u = (unit || 'kg').toLowerCase();
+    if (u === 'pieces') return 'Pieces';
+    if (u === 'liters' || u === 'liter') return 'Liters';
+    return 'Kg';
+  };
+
+  const currentUnitVal = (item.unit || 'kg').toLowerCase();
+
+  const handleSelectUnit = (unit: QuantityUnit) => {
+    onUpdate({ unit });
+    setUnitModalVisible(false);
+  };
+
   return (
     <View style={styles.card}>
       {/* Top Centered Image Placeholder Container */}
@@ -110,7 +133,7 @@ export const FoodUploadCard: React.FC<FoodUploadCardProps> = ({
         />
       </View>
 
-      {/* Field 2: Quantity with attached Unit badge */}
+      {/* Field 2: Quantity with attached selectable Unit selector */}
       <View style={styles.fieldGroup}>
         <Text
           style={styles.fieldLabel}
@@ -129,11 +152,92 @@ export const FoodUploadCard: React.FC<FoodUploadCardProps> = ({
             placeholderTextColor={Colors.placeholder}
             keyboardType="numeric"
           />
-          <View style={ComponentStyles.unitBadge}>
-            <Text style={styles.unitText}>kg</Text>
-          </View>
+          <Pressable
+            onPress={() => setUnitModalVisible(true)}
+            style={styles.unitSelectorBadge}
+            accessibilityRole="button"
+            accessibilityLabel={`Unit selector: ${getDisplayUnitText(item.unit)}. Tap to select unit.`}
+          >
+            <Text style={styles.unitText}>{getDisplayUnitText(item.unit)}</Text>
+            <MaterialCommunityIcons
+              name="chevron-down"
+              size={14}
+              color={Colors.primary}
+            />
+          </Pressable>
         </View>
       </View>
+
+      {/* Unit Option Selection Modal */}
+      <Modal
+        visible={unitModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setUnitModalVisible(false)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setUnitModalVisible(false)}
+        >
+          <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Select Unit</Text>
+              <Pressable
+                onPress={() => setUnitModalVisible(false)}
+                hitSlop={10}
+                style={styles.modalCloseBtn}
+              >
+                <MaterialCommunityIcons
+                  name="close"
+                  size={18}
+                  color={Colors.textSecondary}
+                />
+              </Pressable>
+            </View>
+
+            <View style={styles.optionsList}>
+              {UNIT_OPTIONS.map((opt) => {
+                const isSelected = currentUnitVal === opt.value;
+                return (
+                  <Pressable
+                    key={opt.value}
+                    onPress={() => handleSelectUnit(opt.value)}
+                    style={({ pressed }) => [
+                      styles.optionRow,
+                      isSelected && styles.optionRowSelected,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <View style={styles.optionLeft}>
+                      <MaterialCommunityIcons
+                        name={opt.icon}
+                        size={20}
+                        color={isSelected ? Colors.primary : Colors.textSecondary}
+                      />
+                      <Text
+                        style={[
+                          styles.optionText,
+                          isSelected && styles.optionTextSelected,
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </View>
+
+                    {isSelected && (
+                      <MaterialCommunityIcons
+                        name="check-circle"
+                        size={18}
+                        color={Colors.primary}
+                      />
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 };
@@ -141,20 +245,18 @@ export const FoodUploadCard: React.FC<FoodUploadCardProps> = ({
 const styles = StyleSheet.create({
   card: {
     ...ComponentStyles.cardBase,
-    marginBottom: Spacing.sm,
   },
   imageContainer: {
-    width: 90,
-    height: 90,
+    width: 70,
+    height: 70,
     position: 'relative',
-    padding: 10,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.primaryLight,
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
-    marginBottom: Spacing.lg - 2,
+    marginBottom: Spacing.lg - 10,
   },
   uploadedImage: {
     width: '100%',
@@ -165,19 +267,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  deleteBadge: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    width: 20,
-    height: 20,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.danger,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   fieldGroup: {
-    marginBottom: Spacing.md - 2,
+    marginBottom: Spacing.md - 10,
   },
   fieldLabel: {
     ...Typography.fieldLabel,
@@ -185,13 +276,94 @@ const styles = StyleSheet.create({
   },
   quantityInput: {
     flex: 1,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
+    paddingVertical: Spacing.xs,
     fontSize: 10,
     color: Colors.textPrimary,
   },
   unitText: {
     ...Typography.unitText,
+  },
+  unitSelectorBadge: {
+    backgroundColor: Colors.primarySubtle,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.sm,
+    borderLeftWidth: 1,
+    borderColor: Colors.borderInput,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    minWidth: 30,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: Colors.overlay,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.xl,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 320,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.sm,
+    padding: Spacing.lg,
+    ...Shadows.none,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: Spacing.md,
+    paddingBottom: Spacing.xs,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderLight,
+  },
+  modalTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: Colors.textPrimary,
+  },
+  modalCloseBtn: {
+    padding: 2,
+  },
+  optionsList: {
+    gap: Spacing.xs,
+  },
+  optionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: Spacing.md - 2,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.borderLight,
+  },
+  optionRowSelected: {
+    backgroundColor: Colors.primaryLight,
+    borderColor: Colors.primaryBorder,
+  },
+  optionLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md - 2,
+  },
+  optionText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.textPrimary,
+  },
+  optionTextSelected: {
+    fontWeight: '700',
+    color: Colors.primary,
+  },
+  pressed: {
+    opacity: 0.8,
   },
 });

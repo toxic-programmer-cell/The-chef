@@ -6,10 +6,13 @@ export type OrderCategory = 'All Orders' | 'Lunch' | 'Dinner' | 'Breakfast';
 export type RecordStatus = 'Synced' | 'Verified';
 export type OrderStatus = 'Preparing' | 'Prepared' | 'Pending';
 
+export type QuantityUnit = 'kg' | 'pieces' | 'liters';
+
 export interface PreparedDish {
   id: string;
   name: string;
   quantity: string;
+  unit?: QuantityUnit;
   imageUri: string;
 }
 
@@ -43,6 +46,7 @@ export interface FoodItem {
   itemNumber?: number;
   name: string;
   quantity: string;
+  unit?: QuantityUnit;
   imageUri?: string | null;
 }
 
@@ -60,3 +64,6 @@ export interface UploadHistoryItem {
   foodItems: FoodItem[];
   status: 'Completed' | 'Pending';
 }
+
+export * from './auth';
+

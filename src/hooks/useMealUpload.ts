@@ -49,10 +49,10 @@ export const useMealUpload = () => {
     setIsLoading(true);
     try {
       const response = await MealApi.uploadMealRecord({
-        hostelNumber,
+        hostelId: hostelNumber,
         mealTime,
         date,
-        foodItems: activeItems,
+        foods: activeItems,
       });
 
       onSuccess(response.message || "Today's food details updated successfully!");

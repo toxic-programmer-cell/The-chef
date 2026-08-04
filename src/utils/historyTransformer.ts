@@ -15,6 +15,7 @@ export interface BackendMealRecord {
   createdBy?: string | null;
   createdAt: string;
   updatedAt: string;
+  unit: string;
 }
 
 const getAbsoluteImageUrl = (url?: string | null): string => {
@@ -45,7 +46,7 @@ const formatDateString = (rawDate: string): string => {
       ][d.getMonth()];
       return `${dayName}, ${day} ${monthName} ${year}`;
     }
-  } catch {}
+  } catch { }
   return rawDate;
 };
 
@@ -69,14 +70,15 @@ export const transformBackendRecordsToHistoryGroups = (
 
     const dishName = record.mealName || record.name || 'Food Item';
     const dishQty = typeof record.quantity === 'number'
-      ? `${record.quantity} kg`
-      : record.quantity || '1 Serving';
+      ? String(record.quantity)
+      : record.quantity || '1';
     const dishImage = getAbsoluteImageUrl(record.imageUrl || record.image);
 
     groupMap[rawDate].push({
       id: record.id || `dish-${Date.now()}-${Math.random()}`,
       name: dishName,
       quantity: dishQty,
+      unit: record.unit,
       imageUri: dishImage,
     });
   });

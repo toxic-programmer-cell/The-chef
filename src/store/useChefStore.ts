@@ -308,10 +308,10 @@ export const useChefStore = create<ChefStoreState>((set, get) => ({
   hideToast: () => set({ toastMessage: null, toastType: null }),
 
   foodItems: [
-    { id: 'item-1', itemNumber: 1, name: '', quantity: '', imageUri: null },
-    { id: 'item-2', itemNumber: 2, name: '', quantity: '', imageUri: null },
-    { id: 'item-3', itemNumber: 3, name: '', quantity: '', imageUri: null },
-    { id: 'item-4', itemNumber: 4, name: '', quantity: '', imageUri: null },
+    { id: 'item-1', itemNumber: 1, name: '', quantity: '', unit: 'kg', imageUri: null },
+    { id: 'item-2', itemNumber: 2, name: '', quantity: '', unit: 'kg', imageUri: null },
+    { id: 'item-3', itemNumber: 3, name: '', quantity: '', unit: 'kg', imageUri: null },
+    { id: 'item-4', itemNumber: 4, name: '', quantity: '', unit: 'kg', imageUri: null },
   ],
   hostelInfo: { hostelNumber: '', totalStudents: '' },
   isUploading: false,
@@ -324,6 +324,7 @@ export const useChefStore = create<ChefStoreState>((set, get) => ({
           itemNumber: state.foodItems.length + 1,
           name: '',
           quantity: '',
+          unit: 'kg',
           imageUri: null,
         },
       ],

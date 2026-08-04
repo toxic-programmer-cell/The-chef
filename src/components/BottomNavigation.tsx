@@ -23,7 +23,7 @@ export const BottomNavigation: React.FC = () => {
       renderIcon: (active) => (
         <MaterialCommunityIcons
           name={active ? 'home' : 'home-outline'}
-          size={24}
+          size={22}
           color={active ? Colors.primary : Colors.textSecondary}
         />
       ),
@@ -47,7 +47,7 @@ export const BottomNavigation: React.FC = () => {
       renderIcon: (active) => (
         <MaterialCommunityIcons
           name="history"
-          size={24}
+          size={22}
           color={active ? Colors.primary : Colors.textSecondary}
         />
       ),
@@ -105,9 +105,9 @@ const styles = StyleSheet.create({
   },
   innerBar: {
     flexDirection: 'row',
-    height: 66,
+    height: 60,
     paddingHorizontal: Spacing.md,
-    paddingBottom: 6,
+    // paddingBottom: 6,
     justifyContent: 'space-around',
     alignItems: 'center',
   },
@@ -118,10 +118,10 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   iconWrapper: {
-    marginBottom: 3,
+    marginBottom: 1,
   },
   label: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: '600',
   },
   activeLabel: {

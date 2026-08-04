@@ -62,14 +62,14 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
 const styles = StyleSheet.create({
   button: {
     backgroundColor: Colors.primary,
-    borderRadius: Radius.xl,
-    paddingVertical: Spacing.lg - 2,
+    borderRadius: Radius.sm,
+    paddingVertical: Spacing.lg - 7,
     paddingHorizontal: Spacing.xxl,
     justifyContent: 'center',
     alignItems: 'center',
-    ...Shadows.button,
+    ...Shadows.none,
     marginHorizontal: Spacing.md,
-    marginBottom: Spacing.xl,
+    // marginBottom: Spacing.xl,
   },
   contentContainer: {
     alignItems: 'center',

@@ -10,6 +10,7 @@ import { PrimaryButton } from '../../src/components/PrimaryButton';
 import { HostelInfo, FoodItem } from '../../src/types';
 import { MealApi } from '../../src/api/meal.api';
 import { useChefStore } from '../../src/store/useChefStore';
+import { SectionHeaderDivider } from '../../src/components/SectionHeaderDivider';
 
 const INITIAL_FOOD_ITEMS: FoodItem[] = [
   { id: '1', itemNumber: 1, name: '', quantity: '', imageUri: undefined },
@@ -135,6 +136,7 @@ export default function HomeScreen() {
           name: f.name.trim(),
           quantity: f.quantity.trim(),
           imageUri: f.imageUri,
+          unit: f.unit || "kg",
         })),
       });
 
@@ -173,6 +175,8 @@ export default function HomeScreen() {
 
         {/* Hostel Selector Dropdown Card */}
         <HostelInfoCard info={hostelInfo} onUpdate={handleHostelUpdate} />
+
+        <SectionHeaderDivider title="Meal Time" />
 
         {/* Meal Time Filter (Morning, Afternoon, Evening) */}
         <MealTimeFilter
@@ -225,14 +229,14 @@ const styles = StyleSheet.create({
   scrollContent: {
     // paddingTop: Spacing.xs,
     paddingTop: 0,
-    paddingBottom: Spacing.xl + 8,
+    paddingBottom: Spacing.sm,
   },
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.md,
-    rowGap: Spacing.md,
+    rowGap: Spacing.sm,
     marginVertical: Spacing.xs,
   },
   gridColumn: {

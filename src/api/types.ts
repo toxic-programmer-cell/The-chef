@@ -3,11 +3,13 @@ import { FoodItem, MealCategory } from '../types';
 export interface ApiMealItem {
   name: string;
   quantity: string;
+  unit?: string;
 }
 
 export interface SingleFoodPayload {
   name: string;
   quantity: string | number;
+  unit?: string;
   imageUri?: string | null;
 }
 
@@ -43,6 +45,7 @@ export interface HistoryGroupResponse {
     id: string;
     name: string;
     quantity: string;
+    unit?: string;
     imageUri: string;
   }[];
 }

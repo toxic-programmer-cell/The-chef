@@ -12,6 +12,7 @@ import {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors, Spacing, Radius, Typography, ComponentStyles } from '../theme';
 import { ChefStatus } from '../types';
+import { useAuth } from '../auth/useAuth';
 
 interface ProfileModalProps {
   visible: boolean;
@@ -26,13 +27,25 @@ interface ProfileModalProps {
 export const ProfileModal: React.FC<ProfileModalProps> = ({
   visible,
   onClose,
-  chefName = 'Chef Marco Rossi',
-  role = 'Executive Head Chef',
+  chefName,
+  role,
   hostelAssigned = 'Hostel 3 (Block B)',
   status,
   onToggleStatus,
 }) => {
+  const { logout, currentUser } = useAuth();
   const isOnDuty = status === 'On Duty';
+
+  const activeChefName = chefName || currentUser?.name || 'Chef Marco Rossi';
+  const activeRole =
+    role ||
+    (currentUser?.role ? `${currentUser.role.toUpperCase()} Chef` : 'Executive Head Chef');
+
+  const handleLogout = async () => {
+    onClose();
+    await logout();
+  };
+
 
   return (
     <Modal
@@ -72,8 +85,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 />
               </View>
 
-              <Text style={styles.chefNameText}>{chefName}</Text>
-              <Text style={styles.roleText}>{role}</Text>
+              <Text style={styles.chefNameText}>{activeChefName}</Text>
+              <Text style={styles.roleText}>{activeRole}</Text>
 
               <View style={styles.hostelBadgeRow}>
                 <MaterialCommunityIcons
@@ -187,7 +200,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 styles.signOutButton,
                 pressed && styles.pressed,
               ]}
-              onPress={onClose}
+              onPress={handleLogout}
             >
               <MaterialCommunityIcons name="logout" size={18} color={Colors.danger} />
               <Text style={styles.signOutText}>Sign Out Chef Account</Text>

@@ -1,0 +1,18 @@
+import { apiClient } from './client';
+import { AuthResponse, LoginCredentials, User } from '../types/auth';
+
+/**
+ * Sends login credentials to the backend endpoint POST /auth/login.
+ */
+export const loginApi = async (credentials: LoginCredentials): Promise<AuthResponse> => {
+  const response = await apiClient.post<AuthResponse>('/auth/login', credentials);
+  return response.data;
+};
+
+/**
+ * Fetches current authenticated user details from GET /auth/me.
+ */
+export const getMeApi = async (): Promise<{ success: boolean; data: User }> => {
+  const response = await apiClient.get<{ success: boolean; data: User }>('/auth/me');
+  return response.data;
+};

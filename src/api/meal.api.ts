@@ -17,7 +17,7 @@ export const MealApi = {
     formData.append('mealTime', payload.mealTime);
     formData.append('date', payload.date);
 
-    const foodsMetadata: { name: string; quantity: number; image: string }[] = [];
+    const foodsMetadata: { name: string; quantity: number; unit: string; image: string }[] = [];
 
     payload.foods.forEach((item, index) => {
       const parsedQty = parseInt(String(item.quantity).replace(/[^0-9]/g, ''), 10);
@@ -31,6 +31,7 @@ export const MealApi = {
       foodsMetadata.push({
         name: item.name.trim(),
         quantity: qtyNumber,
+        unit: (item.unit || 'kg').toLowerCase(),
         image: item.imageUri ? `/uploads/${fileName}` : '',
       });
 
@@ -40,9 +41,8 @@ export const MealApi = {
             ? item.imageUri
             : item.imageUri.replace('file://', '');
 
-        const mimeType = `image/${
-          extension === 'png' ? 'png' : extension === 'webp' ? 'webp' : 'jpeg'
-        }`;
+        const mimeType = `image/${extension === 'png' ? 'png' : extension === 'webp' ? 'webp' : 'jpeg'
+          }`;
 
         formData.append('images', {
           uri,

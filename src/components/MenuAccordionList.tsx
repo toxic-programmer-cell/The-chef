@@ -14,6 +14,7 @@ export interface MenuItemDish {
   id: string;
   name: string;
   quantity: string;
+  unit?: string;
   imageUri: string;
 }
 
@@ -246,7 +247,13 @@ export const MenuAccordionList: React.FC<MenuAccordionListProps> = ({
                           adjustsFontSizeToFit
                           minimumFontScale={0.75}
                         >
-                          {dish.quantity}
+                          {(() => {
+                            const qtyStr = String(dish.quantity || '').trim();
+                            if (/[a-zA-Z]/.test(qtyStr)) return qtyStr;
+                            const u = dish.unit?.toLowerCase();
+                            const unitLabel = u === 'pieces' ? 'Pieces' : u === 'liters' || u === 'liter' ? 'Liters' : 'kg';
+                            return `${qtyStr} ${unitLabel}`;
+                          })()}
                         </Text>
                       </View>
                     </View>

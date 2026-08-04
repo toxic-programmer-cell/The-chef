@@ -25,7 +25,7 @@ export const useMealHistory = (params: UseMealHistoryParams = {}) => {
 
     try {
       const data = await MealApi.getMealHistory(params);
-      setHistoryGroups(data);
+      setHistoryGroups(data.data || []);
     } catch (err: any) {
       setError(err.message || 'Failed to load meal history.');
     } finally {
