@@ -31,7 +31,7 @@ export const MealApi = {
         name: item.name.trim(),
         quantity: qtyNumber,
         unit: (item.unit || 'kg').toLowerCase(),
-        image: item.imageUri || '',
+        image: '',
       });
 
       if (item.imageUri) {

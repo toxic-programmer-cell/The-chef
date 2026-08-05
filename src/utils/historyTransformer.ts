@@ -23,6 +23,9 @@ const getAbsoluteImageUrl = (url?: string | null): string => {
   if (!url) {
     return 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=300&q=80';
   }
+  if (url.startsWith('file://') || url.startsWith('content://')) {
+    return 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=300&q=80';
+  }
   if (url.startsWith('http://') || url.startsWith('https://')) {
     return url;
   }

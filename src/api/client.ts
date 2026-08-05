@@ -13,15 +13,12 @@ const getDefaultBaseUrl = (): string => {
   return 'http://10.0.2.2:5000/api';
 };
 
-console.log("ENV:", process.env.EXPO_PUBLIC_API_BASE_URL);
-console.log("Resolved Base URL:", getDefaultBaseUrl());
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL: getDefaultBaseUrl(),
   timeout: 10000,
   headers: {
     'Accept': 'application/json',
-    'Content-Type': 'application/json',
   },
 });
 
@@ -78,8 +75,8 @@ apiClient.interceptors.response.use(
       errorMessage = `Unable to connect to backend server (${targetUrl}). Please check network or backend server.`;
     }
 
-    console.log('API Base URL:', apiClient.defaults.baseURL);
-    console.log('ENV:', process.env.EXPO_PUBLIC_API_BASE_URL);
+    // console.log('API Base URL:', apiClient.defaults.baseURL);
+    // console.log('ENV:', process.env.EXPO_PUBLIC_API_BASE_URL);
 
     return Promise.reject(new Error(errorMessage));
   }
