@@ -37,6 +37,7 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+
 // Response interceptor: user-friendly error formatting and automatic 401 handling
 apiClient.interceptors.response.use(
   (response) => response,
@@ -73,6 +74,10 @@ apiClient.interceptors.response.use(
       errorMessage = `Unable to connect to backend server (${targetUrl}). Please check network or backend server.`;
     }
 
+    console.log('API Base URL:', apiClient.defaults.baseURL);
+    console.log('ENV:', process.env.EXPO_PUBLIC_API_BASE_URL);
+
     return Promise.reject(new Error(errorMessage));
   }
+
 );
