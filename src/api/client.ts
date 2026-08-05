@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { getToken, clearSession } from '../storage/secureStorage';
 
 const getDefaultBaseUrl = (): string => {
+
   if (process.env.EXPO_PUBLIC_API_BASE_URL) {
     return process.env.EXPO_PUBLIC_API_BASE_URL;
   }
@@ -11,6 +12,9 @@ const getDefaultBaseUrl = (): string => {
   }
   return 'http://10.0.2.2:5000/api';
 };
+
+console.log("ENV:", process.env.EXPO_PUBLIC_API_BASE_URL);
+console.log("Resolved Base URL:", getDefaultBaseUrl());
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL: getDefaultBaseUrl(),

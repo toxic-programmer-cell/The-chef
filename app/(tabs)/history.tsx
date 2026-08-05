@@ -81,6 +81,8 @@ export default function HistoryScreen() {
     fetchHistory();
   }, [fetchHistory]);
 
+  console.log(historyGroups);
+
   const handleDateSelect = (item: DateItem) => {
     const monthStr = String(item.month + 1).padStart(2, '0');
     const dateStr = String(item.date).padStart(2, '0');
