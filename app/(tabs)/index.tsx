@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, ScrollView, View, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, View, Alert } from 'react-native';
+import { KeyboardAwareContainer } from '../../src/components/common/KeyboardAwareContainer';
 import { Colors, Spacing } from '../../src/theme';
 import { MealTimeFilter, MealTimeType } from '../../src/components/MealTimeFilter';
 import { HostelInfoCard } from '../../src/components/HostelInfoCard';
@@ -165,52 +165,48 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['left', 'right']}>
+    <KeyboardAwareContainer
+      style={styles.safeArea}
+      contentContainerStyle={styles.scrollContent}
+    >
 
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      {/* Hostel Selector Dropdown Card */}
+      <HostelInfoCard info={hostelInfo} onUpdate={handleHostelUpdate} />
 
-        {/* Hostel Selector Dropdown Card */}
-        <HostelInfoCard info={hostelInfo} onUpdate={handleHostelUpdate} />
+      <SectionHeaderDivider title="Meal Time" />
 
-        <SectionHeaderDivider title="Meal Time" />
+      {/* Meal Time Filter (Morning, Afternoon, Evening) */}
+      <MealTimeFilter
+        selectedMeal={selectedMeal}
+        onSelectMeal={setSelectedMeal}
+      />
 
-        {/* Meal Time Filter (Morning, Afternoon, Evening) */}
-        <MealTimeFilter
-          selectedMeal={selectedMeal}
-          onSelectMeal={setSelectedMeal}
-        />
+      {/* 2-Column Responsive Food Upload Grid */}
+      <View style={styles.gridContainer}>
+        {foodItems.map((item) => (
+          <View key={item.id} style={styles.gridColumn}>
+            <FoodUploadCard
+              item={item}
+              canDelete={foodItems.length > 1}
+              onUpdate={(updates) => handleFoodItemUpdate(item.id, updates)}
+              onDelete={() => handleDeleteFoodItem(item.id)}
+            />
+          </View>
+        ))}
+      </View>
 
-        {/* 2-Column Responsive Food Upload Grid */}
-        <View style={styles.gridContainer}>
-          {foodItems.map((item) => (
-            <View key={item.id} style={styles.gridColumn}>
-              <FoodUploadCard
-                item={item}
-                canDelete={foodItems.length > 1}
-                onUpdate={(updates) => handleFoodItemUpdate(item.id, updates)}
-                onDelete={() => handleDeleteFoodItem(item.id)}
-              />
-            </View>
-          ))}
-        </View>
+      {/* Add More Dashed Button */}
+      <AddFoodButton onPress={handleAddFoodItem} />
 
-        {/* Add More Dashed Button */}
-        <AddFoodButton onPress={handleAddFoodItem} />
-
-        {/* Solid Primary Update Button */}
-        <PrimaryButton
-          title="Update"
-          subtitle="Update today's food details"
-          onPress={handleUpdatePress}
-          isLoading={isSubmitting}
-          disabled={isSubmitting}
-        />
-      </ScrollView>
-    </SafeAreaView>
+      {/* Solid Primary Update Button */}
+      <PrimaryButton
+        title="Update"
+        subtitle="Update today's food details"
+        onPress={handleUpdatePress}
+        isLoading={isSubmitting}
+        disabled={isSubmitting}
+      />
+    </KeyboardAwareContainer>
   );
 }
 

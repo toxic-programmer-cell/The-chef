@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   StyleSheet,
   View,
@@ -6,10 +6,8 @@ import {
   TextInput,
   Pressable,
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
 } from 'react-native';
+import { KeyboardAwareContainer } from '../src/components/common/KeyboardAwareContainer';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -39,6 +37,7 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const passwordInputRef = useRef<TextInput>(null);
 
   // Input Focus States for interactive borders
   const [emailFocused, setEmailFocused] = useState(false);
@@ -74,201 +73,202 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.keyboardView}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
+    <KeyboardAwareContainer contentContainerStyle={styles.scrollContent}>
 
 
-        {/* Premium Login Card */}
-        <View style={styles.formCard}>
-          {/* Server / Network Error Alert Banner */}
+      {/* Premium Login Card */}
+      <View style={styles.formCard}>
+        {/* Server / Network Error Alert Banner */}
 
-          {/* Header Hero Branding Section */}
-          <View style={styles.headerHeroContainer}>
-            <View style={styles.logoBadgeContainer}>
-              <View style={styles.logoBadgeInner}>
-                <MaterialCommunityIcons name="chef-hat" size={36} color={Colors.primary} />
-              </View>
+        {/* Header Hero Branding Section */}
+        <View style={styles.headerHeroContainer}>
+          <View style={styles.logoBadgeContainer}>
+            <View style={styles.logoBadgeInner}>
+              <MaterialCommunityIcons name="chef-hat" size={36} color={Colors.primary} />
             </View>
-
-            <Text style={styles.welcomeTitle}>Welcome Back</Text>
-            {/* <Text style={styles.subtitleText}>Sign in to continue</Text> */}
           </View>
 
-          {serverError && (
-            <View style={styles.errorAlertContainer}>
+          <Text style={styles.welcomeTitle}>Welcome Back</Text>
+          {/* <Text style={styles.subtitleText}>Sign in to continue</Text> */}
+        </View>
+
+        {serverError && (
+          <View style={styles.errorAlertContainer}>
+            <MaterialCommunityIcons
+              name="alert-circle-outline"
+              size={20}
+              color={Colors.dangerText}
+            />
+            <Text style={styles.errorAlertText}>{serverError}</Text>
+          </View>
+        )}
+
+        {/* Email Field */}
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>Email</Text>
+          <Controller
+            control={control}
+            name="email"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <View
+                style={[
+                  styles.inputContainer,
+                  emailFocused && styles.inputFocusedBorder,
+                  errors.email && styles.inputErrorBorder,
+                ]}
+              >
+                <MaterialCommunityIcons
+                  name="email-outline"
+                  size={20}
+                  color={
+                    errors.email
+                      ? Colors.danger
+                      : emailFocused
+                        ? Colors.primary
+                        : Colors.textSecondary
+                  }
+                  style={styles.inputLeftIcon}
+                />
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="Enter your email"
+                  placeholderTextColor={Colors.placeholder}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  returnKeyType="next"
+                  blurOnSubmit={false}
+                  onSubmitEditing={() => passwordInputRef.current?.focus()}
+                  textContentType="emailAddress"
+                  autoComplete="email"
+                  onFocus={() => setEmailFocused(true)}
+                  onBlur={() => {
+                    setEmailFocused(false);
+                    onBlur();
+                  }}
+                  onChangeText={(text) => {
+                    onChange(text);
+                    if (serverError) setServerError(null);
+                  }}
+                  value={value}
+                  editable={!isSubmitting}
+                />
+              </View>
+            )}
+          />
+          {errors.email && (
+            <View style={styles.fieldErrorRow}>
               <MaterialCommunityIcons
-                name="alert-circle-outline"
-                size={20}
-                color={Colors.dangerText}
+                name="information-outline"
+                size={14}
+                color={Colors.danger}
               />
-              <Text style={styles.errorAlertText}>{serverError}</Text>
+              <Text style={styles.fieldErrorText}>{errors.email.message}</Text>
             </View>
           )}
-
-          {/* Email Field */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Email</Text>
-            <Controller
-              control={control}
-              name="email"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <View
-                  style={[
-                    styles.inputContainer,
-                    emailFocused && styles.inputFocusedBorder,
-                    errors.email && styles.inputErrorBorder,
-                  ]}
-                >
-                  <MaterialCommunityIcons
-                    name="email-outline"
-                    size={20}
-                    color={
-                      errors.email
-                        ? Colors.danger
-                        : emailFocused
-                          ? Colors.primary
-                          : Colors.textSecondary
-                    }
-                    style={styles.inputLeftIcon}
-                  />
-                  <TextInput
-                    style={styles.textInput}
-                    placeholder="Enter your email"
-                    placeholderTextColor={Colors.placeholder}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    onFocus={() => setEmailFocused(true)}
-                    onBlur={() => {
-                      setEmailFocused(false);
-                      onBlur();
-                    }}
-                    onChangeText={(text) => {
-                      onChange(text);
-                      if (serverError) setServerError(null);
-                    }}
-                    value={value}
-                    editable={!isSubmitting}
-                  />
-                </View>
-              )}
-            />
-            {errors.email && (
-              <View style={styles.fieldErrorRow}>
-                <MaterialCommunityIcons
-                  name="information-outline"
-                  size={14}
-                  color={Colors.danger}
-                />
-                <Text style={styles.fieldErrorText}>{errors.email.message}</Text>
-              </View>
-            )}
-          </View>
-
-          {/* Password Field */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Password</Text>
-            <Controller
-              control={control}
-              name="password"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <View
-                  style={[
-                    styles.inputContainer,
-                    passwordFocused && styles.inputFocusedBorder,
-                    errors.password && styles.inputErrorBorder,
-                  ]}
-                >
-                  <MaterialCommunityIcons
-                    name="lock-outline"
-                    size={20}
-                    color={
-                      errors.password
-                        ? Colors.danger
-                        : passwordFocused
-                          ? Colors.primary
-                          : Colors.textSecondary
-                    }
-                    style={styles.inputLeftIcon}
-                  />
-                  <TextInput
-                    style={styles.textInput}
-                    placeholder="Enter your password"
-                    placeholderTextColor={Colors.placeholder}
-                    secureTextEntry={!showPassword}
-                    autoCapitalize="none"
-                    onFocus={() => setPasswordFocused(true)}
-                    onBlur={() => {
-                      setPasswordFocused(false);
-                      onBlur();
-                    }}
-                    onChangeText={(text) => {
-                      onChange(text);
-                      if (serverError) setServerError(null);
-                    }}
-                    value={value}
-                    editable={!isSubmitting}
-                  />
-                  <Pressable
-                    onPress={() => setShowPassword(!showPassword)}
-                    style={styles.eyeIconPressable}
-                    hitSlop={12}
-                  >
-                    <MaterialCommunityIcons
-                      name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                      size={20}
-                      color={
-                        passwordFocused ? Colors.primary : Colors.textSecondary
-                      }
-                    />
-                  </Pressable>
-                </View>
-              )}
-            />
-            {errors.password && (
-              <View style={styles.fieldErrorRow}>
-                <MaterialCommunityIcons
-                  name="information-outline"
-                  size={14}
-                  color={Colors.danger}
-                />
-                <Text style={styles.fieldErrorText}>{errors.password.message}</Text>
-              </View>
-            )}
-          </View>
-
-          {/* Single Log In Button */}
-          <Pressable
-            onPress={handleSubmit(onSubmit)}
-            disabled={isSubmitting}
-            style={({ pressed }) => [
-              styles.submitButton,
-              isSubmitting && styles.buttonDisabled,
-              pressed && !isSubmitting && styles.buttonPressed,
-            ]}
-          >
-            {isSubmitting ? (
-              <View style={styles.buttonContent}>
-                <ActivityIndicator size="small" color={Colors.white} />
-                <Text style={styles.submitButtonText}>Authenticating...</Text>
-              </View>
-            ) : (
-              <View style={styles.buttonContent}>
-                <MaterialCommunityIcons name="login" size={20} color={Colors.white} />
-                <Text style={styles.submitButtonText}>Log In</Text>
-              </View>
-            )}
-          </Pressable>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+
+        {/* Password Field */}
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>Password</Text>
+          <Controller
+            control={control}
+            name="password"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <View
+                style={[
+                  styles.inputContainer,
+                  passwordFocused && styles.inputFocusedBorder,
+                  errors.password && styles.inputErrorBorder,
+                ]}
+              >
+                <MaterialCommunityIcons
+                  name="lock-outline"
+                  size={20}
+                  color={
+                    errors.password
+                      ? Colors.danger
+                      : passwordFocused
+                        ? Colors.primary
+                        : Colors.textSecondary
+                  }
+                  style={styles.inputLeftIcon}
+                />
+                <TextInput
+                  ref={passwordInputRef}
+                  style={styles.textInput}
+                  placeholder="Enter your password"
+                  placeholderTextColor={Colors.placeholder}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  returnKeyType="done"
+                  onSubmitEditing={handleSubmit(onSubmit)}
+                  textContentType="password"
+                  autoComplete="password"
+                  onFocus={() => setPasswordFocused(true)}
+                  onBlur={() => {
+                    setPasswordFocused(false);
+                    onBlur();
+                  }}
+                  onChangeText={(text) => {
+                    onChange(text);
+                    if (serverError) setServerError(null);
+                  }}
+                  value={value}
+                  editable={!isSubmitting}
+                />
+                <Pressable
+                  onPress={() => setShowPassword(!showPassword)}
+                  style={styles.eyeIconPressable}
+                  hitSlop={12}
+                >
+                  <MaterialCommunityIcons
+                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                    size={20}
+                    color={
+                      passwordFocused ? Colors.primary : Colors.textSecondary
+                    }
+                  />
+                </Pressable>
+              </View>
+            )}
+          />
+          {errors.password && (
+            <View style={styles.fieldErrorRow}>
+              <MaterialCommunityIcons
+                name="information-outline"
+                size={14}
+                color={Colors.danger}
+              />
+              <Text style={styles.fieldErrorText}>{errors.password.message}</Text>
+            </View>
+          )}
+        </View>
+
+        {/* Single Log In Button */}
+        <Pressable
+          onPress={handleSubmit(onSubmit)}
+          disabled={isSubmitting}
+          style={({ pressed }) => [
+            styles.submitButton,
+            isSubmitting && styles.buttonDisabled,
+            pressed && !isSubmitting && styles.buttonPressed,
+          ]}
+        >
+          {isSubmitting ? (
+            <View style={styles.buttonContent}>
+              <ActivityIndicator size="small" color={Colors.white} />
+              <Text style={styles.submitButtonText}>Authenticating...</Text>
+            </View>
+          ) : (
+            <View style={styles.buttonContent}>
+              <MaterialCommunityIcons name="login" size={20} color={Colors.white} />
+              <Text style={styles.submitButtonText}>Log In</Text>
+            </View>
+          )}
+        </Pressable>
+      </View>
+    </KeyboardAwareContainer>
   );
 }
 
