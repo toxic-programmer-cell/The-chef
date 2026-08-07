@@ -50,19 +50,13 @@ export const KeyboardAwareContainer: React.FC<KeyboardAwareContainerProps> = ({
 
     return (
         <SafeAreaView style={[styles.safeArea, style]} edges={edges}>
-            <Pressable
-                style={styles.pressableBackdrop}
-                onPress={Keyboard.dismiss}
-                accessible={false}
+            <KeyboardAvoidingView
+                style={styles.keyboardAvoidingView}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                keyboardVerticalOffset={keyboardVerticalOffset}
             >
-                <KeyboardAvoidingView
-                    style={styles.keyboardAvoidingView}
-                    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                    keyboardVerticalOffset={keyboardVerticalOffset}
-                >
-                    {content}
-                </KeyboardAvoidingView>
-            </Pressable>
+                {content}
+            </KeyboardAvoidingView>
         </SafeAreaView>
     );
 };

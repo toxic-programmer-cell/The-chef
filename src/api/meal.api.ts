@@ -3,75 +3,51 @@ import {
   MealUploadRequest,
   MealUploadResponse,
   HistoryQueryParams,
+  ChefHistoryResponse,
 } from './types';
 import { Platform } from 'react-native';
 
 export const MealApi = {
+  /**
+   * Uploads cooked meal records to backend POST /chef/meals/upload
+   */
   uploadMealRecord: async (
     payload: MealUploadRequest
   ): Promise<MealUploadResponse> => {
-    const formData = new FormData();
-
-    formData.append('hostelId', payload.hostelId);
-    formData.append('mealTime', payload.mealTime);
-    formData.append('date', payload.date);
-
-    const foodsMetadata: { name: string; quantity: number; unit: string; image: string }[] = [];
-
-    payload.foods.forEach((item, index) => {
-      const parsedQty = parseInt(String(item.quantity).replace(/[^0-9]/g, ''), 10);
-      const qtyNumber = !isNaN(parsedQty) && parsedQty > 0 ? parsedQty : 1;
-
-      const extension = item.imageUri
-        ? item.imageUri.split('.').pop()?.toLowerCase() || 'jpg'
-        : 'jpg';
-      const fileName = `meal_item_${index}_${Date.now()}.${extension}`;
-
-      foodsMetadata.push({
-        name: item.name.trim(),
-        quantity: qtyNumber,
-        unit: (item.unit || 'kg').toLowerCase(),
-        image: '',
-      });
-
-      if (item.imageUri) {
-        const uri =
-          Platform.OS === 'android'
-            ? item.imageUri
-            : item.imageUri.replace('file://', '');
-
-        const mimeType = `image/${extension === 'png' ? 'png' : extension === 'webp' ? 'webp' : 'jpeg'
-          }`;
-
-        formData.append('images', {
-          uri,
-          name: fileName,
-          type: mimeType,
-        } as any);
-      }
-    });
-
-    formData.append('foods', JSON.stringify(foodsMetadata));
-
     const response = await apiClient.post<MealUploadResponse>(
-      '/chef/meals',
-      formData
+      '/chef/meals/upload',
+      payload
     );
 
     return response.data;
   },
 
-  getMealHistory: async (
-    params: HistoryQueryParams = {}
-  ): Promise<{ data: any[]; pagination?: any }> => {
-    const response = await apiClient.get('/chef/meals', { params });
-
+  /**
+   * Fetches scheduled menu for a hostel and optional date from GET /chef/scheduled-meals
+   */
+  getScheduledMeals: async (params: { hostel_id: string; date?: string }): Promise<any[]> => {
+    const response = await apiClient.get('/chef/scheduled-meals', { params });
     if (Array.isArray(response.data)) {
-      return { data: response.data };
+      return response.data;
     }
+    return response.data?.data || response.data?.meals || response.data?.records || [];
+  },
+
+  /**
+   * Fetches detailed chef history overview (summary, meals, feedbacks, scheduled) from GET /chef/history
+   */
+  getMealHistory: async (): Promise<ChefHistoryResponse> => {
+    const response = await apiClient.get<ChefHistoryResponse>('/chef/history');
     return {
-      data: response.data.data || [],
-      pagination: response.data.pagination,
+      success: response.data?.success ?? true,
+      summary: response.data?.summary || {
+        totalMealsUploaded: 0,
+        totalFeedbacksReceived: 0,
+        activeHostelsCount: 0,
+      },
+      meals: Array.isArray(response.data?.meals) ? response.data.meals : [],
+      feedbacks: response.data?.feedbacks || [],
+      scheduled: response.data?.scheduled || [],
     };
   },
 

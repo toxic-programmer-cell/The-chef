@@ -13,12 +13,20 @@ export interface SingleFoodPayload {
   imageUri?: string | null;
 }
 
-export interface MealUploadRequest {
-  hostelId: string;
-  mealTime: string;
-  date: string;
-  foods: SingleFoodPayload[];
+export interface CookedMealItem {
+  food_name: string;
+  quantity: number;
+  unit: string;
+  image_url: string;
 }
+
+export interface CookedMealsUploadRequest {
+  hostel_id: string;
+  meal_time: string;
+  meals: CookedMealItem[];
+}
+
+export type MealUploadRequest = CookedMealsUploadRequest;
 
 export interface MealUploadResponse {
   success: boolean;
@@ -36,6 +44,44 @@ export interface HistoryQueryParams {
   limit?: number;
   search?: string;
   sortBy?: string;
+}
+
+export interface ChefHistorySummary {
+  totalMealsUploaded: number;
+  totalFeedbacksReceived: number;
+  activeHostelsCount: number;
+}
+
+export interface ChefHistoryMealItem {
+  id: string;
+  hostel_id?: string;
+  hostelId?: string;
+  meal_time?: string;
+  mealTime?: string;
+  food_name?: string;
+  foodName?: string;
+  name?: string;
+  quantity: number | string;
+  unit: string;
+  status?: string;
+  meal_date?: string;
+  mealDate?: string;
+  date?: string;
+  created_at?: string;
+  createdAt?: string;
+  updated_at?: string;
+  updatedAt?: string;
+  image_url?: string;
+  imageUrl?: string;
+  image?: string;
+}
+
+export interface ChefHistoryResponse {
+  success: boolean;
+  summary?: ChefHistorySummary;
+  meals: ChefHistoryMealItem[];
+  feedbacks?: any[];
+  scheduled?: any[];
 }
 
 export interface HistoryGroupResponse {

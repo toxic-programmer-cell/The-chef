@@ -17,28 +17,55 @@ import { MealApi } from '../../src/api/meal.api';
 import { useChefStore } from '../../src/store/useChefStore';
 import {
   transformBackendRecordsToHistoryGroups,
-  BackendMealRecord,
 } from '../../src/utils/historyTransformer';
-
-const getTodayFormattedDate = (): string => {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const date = String(today.getDate()).padStart(2, '0');
-  return `${year}-${month}-${date}`;
-};
+import {
+  ChefHistoryMealItem,
+  ChefHistoryResponse,
+  ChefHistorySummary,
+} from '../../src/api/types';
 
 export default function HistoryScreen() {
   const { showToast } = useChefStore();
 
-  const [selectedDate, setSelectedDate] = useState<string | undefined>(getTodayFormattedDate());
+  const [selectedDate, setSelectedDate] = useState<string | undefined>(undefined);
   const [selectedMeal, setSelectedMeal] = useState<MealTimeType | undefined>(undefined);
 
-  const [rawRecords, setRawRecords] = useState<BackendMealRecord[]>([]);
+  const [rawMeals, setRawMeals] = useState<ChefHistoryMealItem[]>([]);
+  // Preserve summary, feedbacks, and scheduled response structures for future use
+  const [historyOverview, setHistoryOverview] = useState<{
+    summary?: ChefHistorySummary;
+    feedbacks?: any[];
+    scheduled?: any[];
+  }>({});
+
   const [historyGroups, setHistoryGroups] = useState<HistoryGroup[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const applyFrontendFiltersAndTransform = useCallback(
+    (meals: ChefHistoryMealItem[], dateFilter?: string, mealTimeFilter?: MealTimeType) => {
+      let filtered = meals;
+
+      if (dateFilter) {
+        filtered = filtered.filter((item) => {
+          const itemDateStr = (item.meal_date || item.mealDate || item.date || item.created_at || item.createdAt || '').split('T')[0];
+          return itemDateStr === dateFilter;
+        });
+      }
+
+      if (mealTimeFilter) {
+        filtered = filtered.filter((item) => {
+          const itemMealTime = (item.meal_time || item.mealTime || '').toLowerCase();
+          return itemMealTime === mealTimeFilter.toLowerCase();
+        });
+      }
+
+      const groups = transformBackendRecordsToHistoryGroups(filtered);
+      setHistoryGroups(groups);
+    },
+    []
+  );
 
   const fetchHistory = useCallback(
     async (isRefresh = false) => {
@@ -50,19 +77,18 @@ export default function HistoryScreen() {
       setErrorMessage(null);
 
       try {
-        const response = await MealApi.getMealHistory({
-          date: selectedDate,
-          mealTime: selectedMeal,
-          page: 1,
-          limit: 50,
-          sortBy: 'created_at',
+        const response: ChefHistoryResponse = await MealApi.getMealHistory();
+
+        setHistoryOverview({
+          summary: response.summary,
+          feedbacks: response.feedbacks,
+          scheduled: response.scheduled,
         });
 
-        const records: BackendMealRecord[] = response.data || [];
-        setRawRecords(records);
-        const transformedGroups = transformBackendRecordsToHistoryGroups(records);
-        setHistoryGroups(transformedGroups);
-      } catch (error: any) {
+        const meals = response.meals || [];
+        setRawMeals(meals);
+        applyFrontendFiltersAndTransform(meals, selectedDate, selectedMeal);
+      } catch (error: unknown) {
         const msg =
           error instanceof Error
             ? error.message
@@ -74,21 +100,23 @@ export default function HistoryScreen() {
         setIsRefreshing(false);
       }
     },
-    [selectedDate, selectedMeal, showToast]
+    [applyFrontendFiltersAndTransform, selectedDate, selectedMeal, showToast]
   );
 
   useEffect(() => {
     fetchHistory();
   }, [fetchHistory]);
 
-  console.log(historyGroups);
+  useEffect(() => {
+    applyFrontendFiltersAndTransform(rawMeals, selectedDate, selectedMeal);
+  }, [rawMeals, selectedDate, selectedMeal, applyFrontendFiltersAndTransform]);
 
   const handleDateSelect = (item: DateItem) => {
     const monthStr = String(item.month + 1).padStart(2, '0');
     const dateStr = String(item.date).padStart(2, '0');
     const formattedDate = `${item.year}-${monthStr}-${dateStr}`;
 
-    setSelectedDate(formattedDate);
+    setSelectedDate((prev) => (prev === formattedDate ? undefined : formattedDate));
   };
 
   const handleMealSelect = (meal: MealTimeType) => {
@@ -116,7 +144,7 @@ export default function HistoryScreen() {
         }
       >
         {/* Date Selector Component */}
-        <DateSelector onDateSelect={handleDateSelect} />
+        <DateSelector selectedDate={selectedDate} onDateSelect={handleDateSelect} />
 
         {/* Meal Time Filter (Morning, Afternoon, Evening) */}
         <MealTimeFilter

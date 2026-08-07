@@ -104,18 +104,22 @@ const DEFAULT_MEAL_MENUS: MealMenuCategory[] = [
 
 interface MenuAccordionListProps {
   menus?: MealMenuCategory[];
+  selectedMeal?: 'Morning' | 'Afternoon' | 'Evening';
 }
 
 export const MenuAccordionList: React.FC<MenuAccordionListProps> = ({
   menus = DEFAULT_MEAL_MENUS,
+  selectedMeal,
 }) => {
   const { width } = useWindowDimensions();
   const isSmallDevice = width < 385;
   const isExtraSmall = width < 350;
 
-  // Morning Menu expanded by default
+  // Track expanded state for menu categories (default expanded)
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({
     'morning-menu': true,
+    'afternoon-menu': true,
+    'evening-menu': true,
   });
 
   const toggleAccordion = (id: string) => {
@@ -135,9 +139,17 @@ export const MenuAccordionList: React.FC<MenuAccordionListProps> = ({
     return fullDate;
   };
 
+  const visibleMenus = menus.filter((menu) => {
+    if (!selectedMeal) return true;
+    if (selectedMeal === 'Morning') return menu.id === 'morning-menu' || menu.title.toLowerCase().includes('morning');
+    if (selectedMeal === 'Afternoon') return menu.id === 'afternoon-menu' || menu.title.toLowerCase().includes('afternoon');
+    if (selectedMeal === 'Evening') return menu.id === 'evening-menu' || menu.title.toLowerCase().includes('evening');
+    return true;
+  });
+
   return (
     <View style={styles.container}>
-      {menus.map((menu) => {
+      {visibleMenus.map((menu) => {
         const isExpanded = !!expandedIds[menu.id];
         return (
           <View key={menu.id} style={styles.accordionCard}>
@@ -230,14 +242,17 @@ export const MenuAccordionList: React.FC<MenuAccordionListProps> = ({
                         {dish.name}
                       </Text>
 
-                      {/* Quantity & Divider */}
-                      <View style={styles.quantityContainer}>
-                        <View
-                          style={[
-                            ComponentStyles.dividerVertical,
-                            isSmallDevice && styles.verticalDividerSmall,
-                          ]}
-                        />
+                      {/* Fixed Position Vertical Separator */}
+                      <View
+                        style={[
+                          ComponentStyles.dividerVertical,
+                          styles.verticalDivider,
+                          isSmallDevice && styles.verticalDividerSmall,
+                        ]}
+                      />
+
+                      {/* Fixed Width Quantity Container */}
+                      <View style={[styles.quantityContainer, isSmallDevice && styles.quantityContainerSmall]}>
                         <Text
                           style={[
                             styles.quantityText,
@@ -280,29 +295,27 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   accordionCard: {
+    backgroundColor: Colors.surface,
     borderRadius: Radius.sm,
+    borderWidth: 1,
+    borderColor: Colors.border,
     overflow: 'hidden',
+    ...Shadows.card,
   },
   headerBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.surface,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.lg - 2,
-    borderRadius: Radius.sm,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    ...Shadows.card,
   },
   headerBarSmall: {
     paddingHorizontal: Spacing.md - 2,
     paddingVertical: Spacing.md,
   },
   headerBarExpanded: {
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
-    borderBottomWidth: 0,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -342,11 +355,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
-    borderBottomLeftRadius: Radius.xl,
-    borderBottomRightRadius: Radius.xl,
-    borderWidth: 1,
     borderTopWidth: 0,
-    borderColor: Colors.border,
   },
   expandedContentSmall: {
     paddingHorizontal: Spacing.md - 2,
@@ -370,30 +379,37 @@ const styles = StyleSheet.create({
   dishName: {
     flex: 1,
     ...Typography.sectionTitle,
-    marginLeft: Spacing.lg - 2,
+    marginLeft: Spacing.md,
+    marginRight: Spacing.xs,
   },
   dishNameSmall: {
     fontSize: 13.5,
-    marginLeft: Spacing.md - 2,
+    marginLeft: Spacing.sm,
+    marginRight: Spacing.xxs,
   },
-  quantityContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  verticalDivider: {
+    marginRight: Spacing.md,
   },
   verticalDividerSmall: {
     height: 26,
-    marginRight: Spacing.md - 2,
+    marginRight: Spacing.sm,
+  },
+  quantityContainer: {
+    width: 75,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  quantityContainerSmall: {
+    width: 65,
   },
   quantityText: {
     fontSize: 12,
     fontWeight: '700',
     color: Colors.primary,
-    minWidth: 50,
     textAlign: 'right',
   },
   quantityTextSmall: {
-    fontSize: 13.5,
-    minWidth: 42,
+    fontSize: 12.5,
   },
   pressed: {
     opacity: 0.8,

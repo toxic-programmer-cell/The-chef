@@ -3,19 +3,25 @@ import { apiClient } from '../api/client';
 
 export interface BackendMealRecord {
   id: string;
+  hostel_id?: string | null;
   hostelId?: string | null;
+  meal_time?: string | null;
   mealTime?: string | null;
+  food_name?: string;
   foodName?: string;
   mealName?: string;
   name?: string;
+  image_url?: string;
   imageUrl?: string;
   image?: string;
   quantity: number | string;
+  meal_date?: string;
   mealDate?: string;
   date?: string;
+  created_at?: string;
+  createdAt?: string;
   createdBy?: string | null;
-  createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
   unit: string;
 }
 
@@ -65,18 +71,19 @@ export const transformBackendRecordsToHistoryGroups = (
   const dateStringMap: Record<string, string> = {};
 
   records.forEach((record) => {
-    const rawDate = (record.mealDate || record.date || new Date().toISOString().split('T')[0]).split('T')[0];
+    const rawDateStr = record.meal_date || record.mealDate || record.date || record.created_at || record.createdAt || new Date().toISOString();
+    const rawDate = rawDateStr.split('T')[0];
 
     if (!groupMap[rawDate]) {
       groupMap[rawDate] = [];
       dateStringMap[rawDate] = formatDateString(rawDate);
     }
 
-    const dishName = record.foodName || record.mealName || record.name || 'Food Item';
+    const dishName = record.food_name || record.foodName || record.mealName || record.name || 'Food Item';
     const dishQty = typeof record.quantity === 'number'
       ? String(record.quantity)
       : record.quantity || '1';
-    const dishImage = getAbsoluteImageUrl(record.imageUrl || record.image);
+    const dishImage = getAbsoluteImageUrl(record.image_url || record.imageUrl || record.image);
 
     groupMap[rawDate].push({
       id: record.id || `dish-${Date.now()}-${Math.random()}`,

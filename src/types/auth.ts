@@ -13,8 +13,10 @@ export interface LoginCredentials {
 
 export interface AuthResponse {
   success: boolean;
-  message: string;
-  data: {
+  message?: string;
+  token?: string;
+  user?: User;
+  data?: {
     user: User;
     token: string;
   };

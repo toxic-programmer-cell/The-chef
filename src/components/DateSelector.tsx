@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, Text, Pressable } from 'react-native';
+import { StyleSheet, View, Text, Pressable, ScrollView } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors, Spacing, Radius, Shadows, Typography } from '../theme';
 
@@ -13,6 +13,7 @@ export interface DateItem {
 
 interface DateSelectorProps {
   initialDate?: Date;
+  selectedDate?: string;
   onDateSelect?: (date: DateItem) => void;
 }
 
@@ -23,8 +24,8 @@ const MONTH_NAMES = [
 
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export const DateSelector: React.FC<DateSelectorProps> = ({ initialDate, onDateSelect }) => {
-  // Current active date (defaults to device today's local date)
+export const DateSelector: React.FC<DateSelectorProps> = ({ initialDate, selectedDate, onDateSelect }) => {
+  // Current active date (defaults to device today's local date for calendar view)
   const [currentDate, setCurrentDate] = useState<Date>(initialDate || new Date());
 
   const createDateItem = (d: Date): DateItem => {
@@ -39,22 +40,21 @@ export const DateSelector: React.FC<DateSelectorProps> = ({ initialDate, onDateS
     };
   };
 
-  // Compute 7 days of the current week (Sun to Sat)
-  const getWeekDays = (refDate: Date): DateItem[] => {
-    const dayOfWeek = refDate.getDay();
-    const sunday = new Date(refDate);
-    sunday.setDate(refDate.getDate() - dayOfWeek);
+  // Compute all days of the selected month
+  const getMonthDays = (refDate: Date): DateItem[] => {
+    const year = refDate.getFullYear();
+    const month = refDate.getMonth();
+    const totalDays = new Date(year, month + 1, 0).getDate();
 
-    const week: DateItem[] = [];
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(sunday);
-      d.setDate(sunday.getDate() + i);
-      week.push(createDateItem(d));
+    const result: DateItem[] = [];
+    for (let i = 1; i <= totalDays; i++) {
+      const d = new Date(year, month, i);
+      result.push(createDateItem(d));
     }
-    return week;
+    return result;
   };
 
-  const days = getWeekDays(currentDate);
+  const days = getMonthDays(currentDate);
 
   const handlePrevMonth = () => {
     const newDate = new Date(currentDate);
@@ -65,9 +65,6 @@ export const DateSelector: React.FC<DateSelectorProps> = ({ initialDate, onDateS
     newDate.setDate(Math.min(dayNum, maxDays));
 
     setCurrentDate(newDate);
-    if (onDateSelect) {
-      onDateSelect(createDateItem(newDate));
-    }
   };
 
   const handleNextMonth = () => {
@@ -79,9 +76,6 @@ export const DateSelector: React.FC<DateSelectorProps> = ({ initialDate, onDateS
     newDate.setDate(Math.min(dayNum, maxDays));
 
     setCurrentDate(newDate);
-    if (onDateSelect) {
-      onDateSelect(createDateItem(newDate));
-    }
   };
 
   const handleSelectDate = (item: DateItem) => {
@@ -151,13 +145,22 @@ export const DateSelector: React.FC<DateSelectorProps> = ({ initialDate, onDateS
         </View>
       </View>
 
-      {/* 7-Day Dynamic Date Strip */}
-      <View style={styles.dateStrip}>
+      {/* Dynamic Swipable Date Strip */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        nestedScrollEnabled={true}
+        contentContainerStyle={styles.dateStripContent}
+      >
         {days.map((item) => {
-          const isSelected =
-            currentDate.getDate() === item.date &&
-            currentDate.getMonth() === item.month &&
-            currentDate.getFullYear() === item.year;
+          const itemDateStr = `${item.year}-${String(item.month + 1).padStart(2, '0')}-${String(item.date).padStart(2, '0')}`;
+          const isSelected = selectedDate ? selectedDate === itemDateStr : false;
+
+          const now = new Date();
+          const isToday =
+            now.getDate() === item.date &&
+            now.getMonth() === item.month &&
+            now.getFullYear() === item.year;
 
           return (
             <Pressable
@@ -165,13 +168,18 @@ export const DateSelector: React.FC<DateSelectorProps> = ({ initialDate, onDateS
               onPress={() => handleSelectDate(item)}
               style={[
                 styles.dateButton,
+                isToday && !isSelected && styles.todayDateButton,
                 isSelected && styles.selectedDateButton,
               ]}
             >
               <Text
                 style={[
                   styles.dayLabel,
-                  isSelected ? styles.selectedDayLabel : styles.unselectedDayLabel,
+                  isSelected
+                    ? styles.selectedDayLabel
+                    : isToday
+                      ? styles.todayDayLabel
+                      : styles.unselectedDayLabel,
                 ]}
                 numberOfLines={1}
                 adjustsFontSizeToFit
@@ -182,7 +190,11 @@ export const DateSelector: React.FC<DateSelectorProps> = ({ initialDate, onDateS
               <Text
                 style={[
                   styles.dateNumber,
-                  isSelected ? styles.selectedDateNumber : styles.unselectedDateNumber,
+                  isSelected
+                    ? styles.selectedDateNumber
+                    : isToday
+                      ? styles.todayDateNumber
+                      : styles.unselectedDateNumber,
                 ]}
                 numberOfLines={1}
                 adjustsFontSizeToFit
@@ -191,11 +203,15 @@ export const DateSelector: React.FC<DateSelectorProps> = ({ initialDate, onDateS
                 {item.date}
               </Text>
 
-              {isSelected && <View style={styles.selectedDot} />}
+              {isSelected ? (
+                <View style={styles.selectedDot} />
+              ) : isToday ? (
+                <View style={styles.todayDot} />
+              ) : null}
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
     </View>
   );
 };
@@ -239,21 +255,26 @@ const styles = StyleSheet.create({
     ...Typography.sectionTitle,
     fontSize: 13,
   },
-  dateStrip: {
+  dateStripContent: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.xs,
+    paddingHorizontal: 2,
   },
   dateButton: {
-    flex: 1,
-    maxWidth: 44,
+    width: 46,
     height: 58,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.sm,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: Colors.transparent,
     paddingVertical: Spacing.xs,
     paddingHorizontal: Spacing.xxs,
+  },
+  todayDateButton: {
+    borderWidth: 1.5,
+    borderColor: Colors.primary,
+    backgroundColor: '#FFF7F2',
   },
   selectedDateButton: {
     backgroundColor: Colors.primary,
@@ -267,6 +288,10 @@ const styles = StyleSheet.create({
   unselectedDayLabel: {
     color: Colors.textSecondary,
   },
+  todayDayLabel: {
+    color: Colors.primary,
+    fontWeight: '700',
+  },
   selectedDayLabel: {
     color: 'rgba(255, 255, 255, 0.92)',
   },
@@ -277,10 +302,21 @@ const styles = StyleSheet.create({
   unselectedDateNumber: {
     color: Colors.textPrimary,
   },
+  todayDateNumber: {
+    color: Colors.primary,
+    fontWeight: '800',
+  },
   selectedDateNumber: {
     color: Colors.white,
     fontWeight: '800',
     fontSize: 16.5,
+  },
+  todayDot: {
+    width: 4,
+    height: 4,
+    borderRadius: Radius.xs / 2,
+    backgroundColor: Colors.primary,
+    marginTop: 3,
   },
   selectedDot: {
     width: 4,

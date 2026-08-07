@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MealApi } from '../api/meal.api';
 import { FoodItem, MealCategory } from '../types';
+import { uploadToCloudinary } from '../services/cloudinary.service';
 
 interface UseMealUploadOptions {
   hostelNumber: string;
@@ -48,11 +49,25 @@ export const useMealUpload = () => {
 
     setIsLoading(true);
     try {
+      const mealsWithCloudinaryUrls = await Promise.all(
+        activeItems.map(async (f) => {
+          const parsedQty = parseFloat(String(f.quantity).replace(/[^0-9.]/g, ''));
+          const qtyNumber = !isNaN(parsedQty) && parsedQty > 0 ? parsedQty : 1;
+          const imageUrl = await uploadToCloudinary(f.imageUri);
+
+          return {
+            food_name: f.name.trim(),
+            quantity: qtyNumber,
+            unit: (f.unit || 'kg').toLowerCase(),
+            image_url: imageUrl,
+          };
+        })
+      );
+
       const response = await MealApi.uploadMealRecord({
-        hostelId: hostelNumber,
-        mealTime,
-        date,
-        foods: activeItems,
+        hostel_id: hostelNumber,
+        meal_time: mealTime,
+        meals: mealsWithCloudinaryUrls,
       });
 
       onSuccess(response.message || "Today's food details updated successfully!");

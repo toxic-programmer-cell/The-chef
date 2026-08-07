@@ -8,15 +8,22 @@ export const authService = {
    */
   async login(credentials: LoginCredentials): Promise<{ user: User; token: string }> {
     const response = await loginApi(credentials);
-    if (!response.success || !response.data?.token) {
+    const token = response.token || response.data?.token;
+    const user = response.user || response.data?.user;
+
+    if (!token) {
       throw new Error(response.message || 'Login failed. Please check credentials.');
     }
 
-    const { user, token } = response.data;
     await saveToken(token);
-    await saveUser(user);
+    if (user) {
+      await saveUser(user);
+    }
 
-    return { user, token };
+    return {
+      user: user || { id: '', email: credentials.email, name: '', role: 'CHEF' },
+      token,
+    };
   },
 
   /**

@@ -133,10 +133,8 @@ export const HistoryAccordionList: React.FC<HistoryAccordionListProps> = ({
 
   // console.log(groups)
 
-  // Expanded state map (Tue 20 May 2025 expanded by default)
-  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({
-    'h-1': true,
-  });
+  // Track manually toggled accordion states
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   const toggleAccordion = (id: string) => {
     setExpandedIds((prev) => ({
@@ -178,7 +176,8 @@ export const HistoryAccordionList: React.FC<HistoryAccordionListProps> = ({
       {/* Accordions List */}
       <View style={styles.accordionGroup}>
         {groups.map((group, index) => {
-          const isExpanded = expandedIds[group.id] !== undefined ? expandedIds[group.id] : true;
+          const isExpanded =
+            expandedIds[group.id] !== undefined ? expandedIds[group.id] : index === 0;
           return (
             <View key={group.id} style={styles.accordionCard}>
               {/* Accordion Header */}
@@ -251,14 +250,17 @@ export const HistoryAccordionList: React.FC<HistoryAccordionListProps> = ({
                           {dish.name}
                         </Text>
 
-                        {/* Vertical Separator & Quantity Badge */}
-                        <View style={styles.quantityContainer}>
-                          <View
-                            style={[
-                              ComponentStyles.dividerVertical,
-                              isSmallDevice && styles.verticalDividerSmall,
-                            ]}
-                          />
+                        {/* Fixed Position Vertical Separator */}
+                        <View
+                          style={[
+                            ComponentStyles.dividerVertical,
+                            styles.verticalDivider,
+                            isSmallDevice && styles.verticalDividerSmall,
+                          ]}
+                        />
+
+                        {/* Fixed Width Quantity Container */}
+                        <View style={[styles.quantityContainer, isSmallDevice && styles.quantityContainerSmall]}>
                           <Text
                             style={[
                               styles.quantityText,
@@ -323,28 +325,26 @@ const styles = StyleSheet.create({
     gap: Spacing.md - 2,
   },
   accordionCard: {
+    backgroundColor: Colors.cardBackground,
     borderRadius: Radius.sm,
+    borderWidth: 1,
+    borderColor: '#FCEBE1',
     overflow: 'hidden',
   },
   accordionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.cardBackground,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.lg - 2,
-    borderRadius: Radius.sm,
-    borderWidth: 1,
-    borderColor: '#FCEBE1',
   },
   accordionHeaderSmall: {
     paddingHorizontal: Spacing.md - 2,
     paddingVertical: Spacing.md,
   },
   accordionHeaderExpanded: {
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
-    borderBottomWidth: 0,
+    borderBottomWidth: 1,
+    borderBottomColor: '#FCEBE1',
   },
   headerLeft: {
     flexDirection: 'row',
@@ -368,11 +368,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
-    borderBottomLeftRadius: Radius.xl,
-    borderBottomRightRadius: Radius.xl,
-    borderWidth: 1,
     borderTopWidth: 0,
-    borderColor: '#FCEBE1',
   },
   expandedContentSmall: {
     paddingHorizontal: Spacing.md - 2,
@@ -396,30 +392,37 @@ const styles = StyleSheet.create({
   dishName: {
     flex: 1,
     ...Typography.sectionTitle,
-    marginLeft: Spacing.lg - 2,
+    marginLeft: Spacing.md,
+    marginRight: Spacing.xs,
   },
   dishNameSmall: {
     fontSize: 13.5,
-    marginLeft: Spacing.md - 2,
+    marginLeft: Spacing.sm,
+    marginRight: Spacing.xxs,
   },
-  quantityContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  verticalDivider: {
+    marginRight: Spacing.md,
   },
   verticalDividerSmall: {
     height: 26,
-    marginRight: Spacing.md - 2,
+    marginRight: Spacing.sm,
+  },
+  quantityContainer: {
+    width: 75,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  quantityContainerSmall: {
+    width: 65,
   },
   quantityText: {
     fontSize: 13,
     fontWeight: '700',
     color: Colors.primary,
-    minWidth: 50,
     textAlign: 'right',
   },
   quantityTextSmall: {
-    fontSize: 13.5,
-    minWidth: 42,
+    fontSize: 12.5,
   },
   pressed: {
     opacity: 0.8,

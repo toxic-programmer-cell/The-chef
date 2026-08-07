@@ -57,7 +57,7 @@ apiClient.interceptors.response.use(
         errorMessage = 'Invalid request parameters.';
       } else if (status === 401) {
         errorMessage = 'Invalid email or password. Please try again.';
-        const isLoginRequest = error.config?.url?.includes('/auth/login');
+        const isLoginRequest = error.config?.url?.includes('login');
         if (!isLoginRequest) {
           await clearSession();
         }

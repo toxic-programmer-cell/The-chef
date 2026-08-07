@@ -11,6 +11,7 @@ import { HostelInfo, FoodItem } from '../../src/types';
 import { MealApi } from '../../src/api/meal.api';
 import { useChefStore } from '../../src/store/useChefStore';
 import { SectionHeaderDivider } from '../../src/components/SectionHeaderDivider';
+import { uploadToCloudinary } from '../../src/services/cloudinary.service';
 
 const INITIAL_FOOD_ITEMS: FoodItem[] = [
   { id: '1', itemNumber: 1, name: '', quantity: '', imageUri: undefined },
@@ -128,16 +129,25 @@ export default function HomeScreen() {
     try {
       setIsSubmitting(true);
 
+      const mealsWithCloudinaryUrls = await Promise.all(
+        validFoods.map(async (f) => {
+          const parsedQty = parseFloat(String(f.quantity).replace(/[^0-9.]/g, ''));
+          const qtyNumber = !isNaN(parsedQty) && parsedQty > 0 ? parsedQty : 1;
+          const imageUrl = await uploadToCloudinary(f.imageUri);
+
+          return {
+            food_name: f.name.trim(),
+            quantity: qtyNumber,
+            unit: (f.unit || 'kg').toLowerCase(),
+            image_url: imageUrl,
+          };
+        })
+      );
+
       const response = await MealApi.uploadMealRecord({
-        hostelId: targetHostel,
-        mealTime: selectedMeal,
-        date: todayDate,
-        foods: validFoods.map((f) => ({
-          name: f.name.trim(),
-          quantity: f.quantity.trim(),
-          imageUri: f.imageUri,
-          unit: f.unit || "kg",
-        })),
+        hostel_id: targetHostel,
+        meal_time: selectedMeal,
+        meals: mealsWithCloudinaryUrls,
       });
 
       if (response && (response.success || response)) {

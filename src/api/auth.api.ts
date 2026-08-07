@@ -2,10 +2,10 @@ import { apiClient } from './client';
 import { AuthResponse, LoginCredentials, User } from '../types/auth';
 
 /**
- * Sends login credentials to the backend endpoint POST /auth/login.
+ * Sends login credentials to the backend endpoint POST /chef/auth/login.
  */
 export const loginApi = async (credentials: LoginCredentials): Promise<AuthResponse> => {
-  const response = await apiClient.post<AuthResponse>('/auth/login', credentials);
+  const response = await apiClient.post<AuthResponse>('/chef/auth/login', credentials);
   return response.data;
 };
 
