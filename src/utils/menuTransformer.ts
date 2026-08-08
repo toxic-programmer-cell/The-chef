@@ -3,11 +3,12 @@ import { MealMenuCategory, MenuItemDish } from '../components/MenuAccordionList'
 export interface ScheduledMealRecord {
   id?: string;
   hostel_id?: string;
-  hostelId?: string;
   meal_time?: string;
   mealTime?: string;
   food_name?: string;
   foodName?: string;
+  meal_name?: string;
+  mealName?: string;
   name?: string;
   quantity?: number | string;
   unit?: string;
@@ -50,13 +51,26 @@ export const transformScheduledMealsToCategories = (
 
   if (Array.isArray(records)) {
     records.forEach((record, index) => {
-      const dishName = record.food_name || record.foodName || record.name || 'Food Item';
+      const dishName =
+        record.meal_name ||
+        record.mealName ||
+        record.food_name ||
+        record.foodName ||
+        record.name ||
+        'Food Item';
       const rawQty = record.quantity !== undefined && record.quantity !== null ? String(record.quantity) : '1';
       const dishUnit = record.unit || 'kg';
+      const validImage =
+        (record.image_url && record.image_url.trim() !== '')
+          ? record.image_url
+          : (record.imageUrl && record.imageUrl.trim() !== '')
+          ? record.imageUrl
+          : (record.image && record.image.trim() !== '')
+          ? record.image
+          : null;
+
       const dishImage =
-        record.image_url ||
-        record.imageUrl ||
-        record.image ||
+        validImage ||
         'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=300&q=80';
 
       const dish: MenuItemDish = {

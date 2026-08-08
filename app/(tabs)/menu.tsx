@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { StyleSheet, ScrollView, View, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 import { Colors, Spacing } from '../../src/theme';
 import { DateSelector, DateItem } from '../../src/components/DateSelector';
 import { HostelInfoCard } from '../../src/components/HostelInfoCard';
@@ -11,6 +12,7 @@ import { ChefStatus, HostelInfo } from '../../src/types';
 import { MealApi } from '../../src/api/meal.api';
 import { transformScheduledMealsToCategories } from '../../src/utils/menuTransformer';
 import { useChefStore } from '../../src/store/useChefStore';
+import { apiCacheService } from '../../src/services/apiCache.service';
 
 export default function MenuScreen() {
     const { showToast } = useChefStore();
@@ -33,28 +35,56 @@ export default function MenuScreen() {
     const [menuCategories, setMenuCategories] = useState<MealMenuCategory[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
-    const fetchScheduledMenu = useCallback(async () => {
-        setIsLoading(true);
-        try {
-            const records = await MealApi.getScheduledMeals({
-                hostel_id: hostelInfo.hostelNumber || 'Hostel 3 (Block B)',
-                date: selectedDateStr,
-            });
+    const selectedDateRef = useRef(selectedDateStr);
+    selectedDateRef.current = selectedDateStr;
 
-            const categories = transformScheduledMealsToCategories(records, selectedDateStr);
-            setMenuCategories(categories);
-        } catch (err: unknown) {
-            const errorMessage =
-                err instanceof Error ? err.message : 'Failed to fetch scheduled menu. Please try again.';
-            showToast(errorMessage, 'error');
-        } finally {
+    const fetchScheduledMenu = useCallback(async (targetDate: string) => {
+        const cached = apiCacheService.getMenuCache(targetDate);
+        if (cached) {
+            setMenuCategories(cached);
             setIsLoading(false);
+        } else {
+            setIsLoading(true);
         }
-    }, [hostelInfo.hostelNumber, selectedDateStr, showToast]);
 
-    useEffect(() => {
-        fetchScheduledMenu();
-    }, [fetchScheduledMenu]);
+        const startVersion = apiCacheService.getCacheVersion();
+
+        try {
+            let fetchPromise = apiCacheService.getMenuInFlight(targetDate);
+            if (!fetchPromise) {
+                fetchPromise = MealApi.getScheduledMeals({ date: targetDate });
+                apiCacheService.setMenuInFlight(targetDate, fetchPromise);
+            }
+
+            const records = await fetchPromise;
+
+            if (
+                apiCacheService.getCacheVersion() === startVersion &&
+                selectedDateRef.current === targetDate
+            ) {
+                const categories = transformScheduledMealsToCategories(records, targetDate);
+                apiCacheService.setMenuCache(targetDate, categories, records);
+                setMenuCategories(categories);
+            }
+        } catch (err: unknown) {
+            if (!cached) {
+                const errorMessage =
+                    err instanceof Error ? err.message : 'Failed to fetch scheduled menu. Please try again.';
+                showToast(errorMessage, 'error');
+            }
+        } finally {
+            apiCacheService.clearMenuInFlight(targetDate);
+            if (selectedDateRef.current === targetDate) {
+                setIsLoading(false);
+            }
+        }
+    }, [showToast]);
+
+    useFocusEffect(
+        useCallback(() => {
+            fetchScheduledMenu(selectedDateStr);
+        }, [selectedDateStr, fetchScheduledMenu])
+    );
 
     const handleDateSelect = (dateItem: DateItem) => {
         const formattedDate = `${dateItem.year}-${String(dateItem.month + 1).padStart(2, '0')}-${String(dateItem.date).padStart(2, '0')}`;

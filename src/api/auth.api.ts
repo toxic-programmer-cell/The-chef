@@ -16,3 +16,23 @@ export const getMeApi = async (): Promise<{ success: boolean; data: User }> => {
   const response = await apiClient.get<{ success: boolean; data: User }>('/auth/me');
   return response.data;
 };
+
+export interface ChefProfileResponse {
+  success?: boolean;
+  name?: string;
+  avatarUrl?: string;
+  avatar_url?: string;
+  data?: {
+    name?: string;
+    avatarUrl?: string;
+    avatar_url?: string;
+  };
+}
+
+/**
+ * Fetches current authenticated chef profile details from GET /chef/profile.
+ */
+export const getChefProfileApi = async (): Promise<ChefProfileResponse> => {
+  const response = await apiClient.get<ChefProfileResponse>('/chef/profile');
+  return response.data;
+};

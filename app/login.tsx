@@ -6,6 +6,7 @@ import {
   TextInput,
   Pressable,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import { KeyboardAwareContainer } from '../src/components/common/KeyboardAwareContainer';
 import { useForm, Controller } from 'react-hook-form';
@@ -15,6 +16,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Colors, Spacing, Radius, Shadows, Typography } from '../src/theme';
 import { useAuth } from '../src/auth/useAuth';
+
+const LOGIN_LOGO = require('../assets/login-logo.png');
 
 // Validation Schema using Zod
 const loginSchema = z.object({
@@ -84,7 +87,7 @@ export default function LoginScreen() {
         <View style={styles.headerHeroContainer}>
           <View style={styles.logoBadgeContainer}>
             <View style={styles.logoBadgeInner}>
-              <MaterialCommunityIcons name="chef-hat" size={36} color={Colors.primary} />
+              <Image source={LOGIN_LOGO} style={styles.logoImage} resizeMode="contain" />
             </View>
           </View>
 
@@ -298,7 +301,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.md,
-    ...Shadows.card,
   },
   logoBadgeInner: {
     width: '100%',
@@ -307,6 +309,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
+  },
+  logoImage: {
+    width: '100%',
+    height: '100%',
   },
   welcomeTitle: {
     fontSize: 28,

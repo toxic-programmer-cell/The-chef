@@ -16,6 +16,7 @@ export interface HistoryDishItem {
   quantity: string;
   unit?: string;
   imageUri: string;
+  hostel_id?: string;
 }
 
 export interface HistoryGroup {
@@ -23,88 +24,6 @@ export interface HistoryGroup {
   dateString: string;
   dishes: HistoryDishItem[];
 }
-
-const DEFAULT_HISTORY: HistoryGroup[] = [
-  {
-    id: 'h-1',
-    dateString: 'Tue, 20 May 2025',
-    dishes: [
-      {
-        id: 'd-1',
-        name: 'Idli',
-        quantity: '20 kg',
-        imageUri:
-          'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=300&q=80',
-      },
-      {
-        id: 'd-2',
-        name: 'Upma',
-        quantity: '15 kg',
-        imageUri:
-          'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=300&q=80',
-      },
-      {
-        id: 'd-3',
-        name: 'Banana',
-        quantity: '30 pcs',
-        imageUri:
-          'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=300&q=80',
-      },
-    ],
-  },
-  {
-    id: 'h-2',
-    dateString: 'Wed, 21 May 2025',
-    dishes: [
-      {
-        id: 'd-4',
-        name: 'Poha',
-        quantity: '18 kg',
-        imageUri:
-          'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=300&q=80',
-      },
-    ],
-  },
-  {
-    id: 'h-3',
-    dateString: 'Thu, 22 May 2025',
-    dishes: [
-      {
-        id: 'd-6',
-        name: 'Aloo Paratha',
-        quantity: '250 pcs',
-        imageUri:
-          'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=300&q=80',
-      },
-    ],
-  },
-  {
-    id: 'h-4',
-    dateString: 'Fri, 23 May 2025',
-    dishes: [
-      {
-        id: 'd-7',
-        name: 'Dosa',
-        quantity: '30 kg',
-        imageUri:
-          'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=300&q=80',
-      },
-    ],
-  },
-  {
-    id: 'h-5',
-    dateString: 'Sat, 24 May 2025',
-    dishes: [
-      {
-        id: 'd-8',
-        name: 'Puri Bhaji',
-        quantity: '35 kg',
-        imageUri:
-          'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=300&q=80',
-      },
-    ],
-  },
-];
 
 interface HistoryAccordionListProps {
   groups?: HistoryGroup[];
@@ -126,7 +45,7 @@ const DishImageItem: React.FC<{ imageUri: string; isSmallDevice: boolean }> = ({
 };
 
 export const HistoryAccordionList: React.FC<HistoryAccordionListProps> = ({
-  groups = DEFAULT_HISTORY,
+  groups = [],
 }) => {
   const { width } = useWindowDimensions();
   const isSmallDevice = width < 385;
@@ -237,18 +156,31 @@ export const HistoryAccordionList: React.FC<HistoryAccordionListProps> = ({
                         /> */}
                         <DishImageItem imageUri={dish.imageUri} isSmallDevice={isSmallDevice} />
 
-                        {/* Dish Name */}
-                        <Text
-                          style={[
-                            styles.dishName,
-                            isSmallDevice && styles.dishNameSmall,
-                          ]}
-                          numberOfLines={1}
-                          adjustsFontSizeToFit
-                          minimumFontScale={0.75}
-                        >
-                          {dish.name}
-                        </Text>
+                        {/* Dish Name & Hostel Info */}
+                        <View style={[styles.dishTextContainer, isSmallDevice && styles.dishTextContainerSmall]}>
+                          <Text
+                            style={[
+                              styles.dishName,
+                              isSmallDevice && styles.dishNameSmall,
+                            ]}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.75}
+                          >
+                            {dish.name}
+                          </Text>
+                          {Boolean(dish.hostel_id) && (
+                            <Text
+                              style={[
+                                styles.hostelSubtext,
+                                isSmallDevice && styles.hostelSubtextSmall,
+                              ]}
+                              numberOfLines={1}
+                            >
+                              {dish.hostel_id}
+                            </Text>
+                          )}
+                        </View>
 
                         {/* Fixed Position Vertical Separator */}
                         <View
@@ -389,16 +321,30 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: Radius.sm,
   },
-  dishName: {
+  dishTextContainer: {
     flex: 1,
-    ...Typography.sectionTitle,
     marginLeft: Spacing.md,
     marginRight: Spacing.xs,
+    justifyContent: 'center',
+  },
+  dishTextContainerSmall: {
+    marginLeft: Spacing.sm,
+    marginRight: Spacing.xxs,
+  },
+  dishName: {
+    ...Typography.sectionTitle,
   },
   dishNameSmall: {
     fontSize: 13.5,
-    marginLeft: Spacing.sm,
-    marginRight: Spacing.xxs,
+  },
+  hostelSubtext: {
+    fontSize: 10.5,
+    color: Colors.textSecondary,
+    marginTop: 2,
+    fontWeight: '400',
+  },
+  hostelSubtextSmall: {
+    fontSize: 10.5,
   },
   verticalDivider: {
     marginRight: Spacing.md,

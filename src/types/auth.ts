@@ -4,6 +4,8 @@ export interface User {
   name: string;
   role: 'chef' | 'student' | 'admin' | string;
   created_at?: string;
+  avatarUrl?: string;
+  avatar_url?: string;
 }
 
 export interface LoginCredentials {
@@ -34,5 +36,6 @@ export interface AuthContextType extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
   logout: () => Promise<void>;
   restoreSession: () => Promise<void>;
+  fetchProfile: () => Promise<void>;
   clearError: () => void;
 }

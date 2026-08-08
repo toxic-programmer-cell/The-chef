@@ -8,6 +8,7 @@ import {
   Text,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 import { Colors, Spacing } from '../../src/theme';
 import { DateSelector, DateItem } from '../../src/components/DateSelector';
 import { MealTimeFilter, MealTimeType } from '../../src/components/MealTimeFilter';
@@ -23,6 +24,7 @@ import {
   ChefHistoryResponse,
   ChefHistorySummary,
 } from '../../src/api/types';
+import { apiCacheService } from '../../src/services/apiCache.service';
 
 export default function HistoryScreen() {
   const { showToast } = useChefStore();
@@ -69,33 +71,67 @@ export default function HistoryScreen() {
 
   const fetchHistory = useCallback(
     async (isRefresh = false) => {
-      if (isRefresh) {
-        setIsRefreshing(true);
-      } else {
-        setIsLoading(true);
-      }
-      setErrorMessage(null);
+      const cached = apiCacheService.getHistoryCache();
 
-      try {
-        const response: ChefHistoryResponse = await MealApi.getMealHistory();
-
+      if (cached && !isRefresh) {
         setHistoryOverview({
-          summary: response.summary,
-          feedbacks: response.feedbacks,
-          scheduled: response.scheduled,
+          summary: cached.summary,
+          feedbacks: cached.feedbacks,
+          scheduled: cached.scheduled,
         });
-
-        const meals = response.meals || [];
+        const meals = cached.meals || [];
         setRawMeals(meals);
         applyFrontendFiltersAndTransform(meals, selectedDate, selectedMeal);
+        setIsLoading(false);
+      } else if (!isRefresh) {
+        setIsLoading(true);
+      }
+
+      if (isRefresh) {
+        setIsRefreshing(true);
+      }
+
+      setErrorMessage(null);
+      const startVersion = apiCacheService.getCacheVersion();
+
+      try {
+        let fetchPromise: Promise<ChefHistoryResponse> | null = null;
+        if (!isRefresh) {
+          fetchPromise = apiCacheService.getHistoryInFlight();
+        }
+
+        if (!fetchPromise) {
+          fetchPromise = MealApi.getMealHistory();
+          if (!isRefresh) {
+            apiCacheService.setHistoryInFlight(fetchPromise);
+          }
+        }
+
+        const response: ChefHistoryResponse = await fetchPromise;
+
+        if (apiCacheService.getCacheVersion() === startVersion) {
+          apiCacheService.setHistoryCache(response);
+          setHistoryOverview({
+            summary: response.summary,
+            feedbacks: response.feedbacks,
+            scheduled: response.scheduled,
+          });
+
+          const meals = response.meals || [];
+          setRawMeals(meals);
+          applyFrontendFiltersAndTransform(meals, selectedDate, selectedMeal);
+        }
       } catch (error: unknown) {
         const msg =
           error instanceof Error
             ? error.message
             : 'Unable to connect to server. Please verify network.';
-        setErrorMessage(msg);
+        if (!cached) {
+          setErrorMessage(msg);
+        }
         showToast(msg, 'error');
       } finally {
+        apiCacheService.clearHistoryInFlight();
         setIsLoading(false);
         setIsRefreshing(false);
       }
@@ -103,9 +139,11 @@ export default function HistoryScreen() {
     [applyFrontendFiltersAndTransform, selectedDate, selectedMeal, showToast]
   );
 
-  useEffect(() => {
-    fetchHistory();
-  }, [fetchHistory]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchHistory();
+    }, [fetchHistory])
+  );
 
   useEffect(() => {
     applyFrontendFiltersAndTransform(rawMeals, selectedDate, selectedMeal);

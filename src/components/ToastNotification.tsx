@@ -51,7 +51,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
 const styles = StyleSheet.create({
   toastContainer: {
     position: 'absolute',
-    top: 50,
+    top: 89,
     left: Spacing.md,
     right: Spacing.md,
     zIndex: 999,

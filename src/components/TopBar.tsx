@@ -27,7 +27,16 @@ export const TopBar: React.FC<TopBarProps> = ({
   const { currentUser } = useAuth();
   const [profileModalVisible, setProfileModalVisible] = useState(false);
 
-  const activeChefName = chefName || currentUser?.name || 'Chef Marco Rossi';
+  const DEFAULT_AVATAR = 'https://cdn-icons-png.flaticon.com/512/3461/3461980.png';
+
+  const avatarUri =
+    currentUser?.avatarUrl && currentUser.avatarUrl.trim() !== ''
+      ? currentUser.avatarUrl
+      : currentUser?.avatar_url && currentUser.avatar_url.trim() !== ''
+      ? currentUser.avatar_url
+      : DEFAULT_AVATAR;
+
+  const activeChefName = currentUser?.name || chefName || 'Chef Marco Rossi';
 
   const handleAvatarPress = () => {
     setProfileModalVisible(true);
@@ -81,7 +90,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               <View style={styles.avatarInnerContainer}>
                 <Image
                   source={{
-                    uri: 'https://cdn-icons-png.flaticon.com/512/3461/3461980.png',
+                    uri: avatarUri,
                   }}
                   style={styles.avatarImage}
                   resizeMode="cover"
@@ -108,6 +117,7 @@ const styles = StyleSheet.create({
   outerWrapper: {
     paddingTop: Spacing.xs,
     paddingBottom: 5,
+    paddingHorizontal: 10,
     backgroundColor: Colors.cardBackground,
   },
   cardContainer: {

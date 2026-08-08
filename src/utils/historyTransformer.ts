@@ -91,6 +91,7 @@ export const transformBackendRecordsToHistoryGroups = (
       quantity: dishQty,
       unit: record.unit,
       imageUri: dishImage,
+      hostel_id: record.hostel_id || undefined,
     });
   });
 

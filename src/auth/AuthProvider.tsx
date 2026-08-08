@@ -18,6 +18,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     login,
     logout,
     restoreSession,
+    fetchProfile,
     clearError,
   } = useAuthStore();
 
@@ -34,6 +35,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     login,
     logout,
     restoreSession,
+    fetchProfile,
     clearError,
   };
 

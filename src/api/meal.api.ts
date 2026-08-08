@@ -25,12 +25,19 @@ export const MealApi = {
   /**
    * Fetches scheduled menu for a hostel and optional date from GET /chef/scheduled-meals
    */
-  getScheduledMeals: async (params: { hostel_id: string; date?: string }): Promise<any[]> => {
+  getScheduledMeals: async (params?: { hostel_id?: string; date?: string }): Promise<any[]> => {
     const response = await apiClient.get('/chef/scheduled-meals', { params });
     if (Array.isArray(response.data)) {
       return response.data;
     }
-    return response.data?.data || response.data?.meals || response.data?.records || [];
+    return (
+      response.data?.data ||
+      response.data?.meals ||
+      response.data?.scheduledMeals ||
+      response.data?.scheduled ||
+      response.data?.records ||
+      []
+    );
   },
 
   /**

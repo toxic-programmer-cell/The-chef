@@ -1,4 +1,4 @@
-import { loginApi, getMeApi } from '../api/auth.api';
+import { loginApi, getMeApi, getChefProfileApi } from '../api/auth.api';
 import { saveToken, saveUser, getToken, getUser, clearSession } from '../storage/secureStorage';
 import { LoginCredentials, User } from '../types/auth';
 
@@ -24,6 +24,44 @@ export const authService = {
       user: user || { id: '', email: credentials.email, name: '', role: 'CHEF' },
       token,
     };
+  },
+
+  /**
+   * Fetches latest profile details from GET /chef/profile and updates persisted user.
+   */
+  async fetchProfile(existingUser?: User | null): Promise<User | null> {
+    try {
+      const profileResponse = await getChefProfileApi();
+      const profileName = profileResponse.name || profileResponse.data?.name;
+      const profileAvatar =
+        profileResponse.avatarUrl !== undefined
+          ? profileResponse.avatarUrl
+          : profileResponse.avatar_url !== undefined
+            ? profileResponse.avatar_url
+            : profileResponse.data?.avatarUrl !== undefined
+              ? profileResponse.data?.avatarUrl
+              : profileResponse.data?.avatar_url;
+
+      const baseUser: User = existingUser || (await getUser()) || {
+        id: '',
+        email: '',
+        name: profileName || '',
+        role: 'CHEF',
+      };
+
+      const updatedUser: User = {
+        ...baseUser,
+        name: profileName ? profileName : baseUser.name,
+        avatarUrl: profileAvatar !== undefined ? profileAvatar : baseUser.avatarUrl,
+        avatar_url: profileAvatar !== undefined ? profileAvatar : baseUser.avatar_url,
+      };
+
+      await saveUser(updatedUser);
+      return updatedUser;
+    } catch (error) {
+      console.log('Unable to fetch /chef/profile, using existing user session:', error);
+      return existingUser || (await getUser());
+    }
   },
 
   /**

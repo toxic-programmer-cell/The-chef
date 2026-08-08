@@ -6,7 +6,6 @@ import {
   Modal,
   Pressable,
   Image,
-  Switch,
   ScrollView,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -29,14 +28,21 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onClose,
   chefName,
   role,
-  hostelAssigned = 'Hostel 3 (Block B)',
   status,
-  onToggleStatus,
 }) => {
   const { logout, currentUser } = useAuth();
   const isOnDuty = status === 'On Duty';
 
-  const activeChefName = chefName || currentUser?.name || 'Chef Marco Rossi';
+  const DEFAULT_AVATAR = 'https://cdn-icons-png.flaticon.com/512/3461/3461980.png';
+
+  const avatarUri =
+    currentUser?.avatarUrl && currentUser.avatarUrl.trim() !== ''
+      ? currentUser.avatarUrl
+      : currentUser?.avatar_url && currentUser.avatar_url.trim() !== ''
+      ? currentUser.avatar_url
+      : DEFAULT_AVATAR;
+
+  const activeChefName = currentUser?.name || chefName || 'Chef Marco Rossi';
   const activeRole =
     role ||
     (currentUser?.role ? `${currentUser.role.toUpperCase()} Chef` : 'Executive Head Chef');
@@ -45,7 +51,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     onClose();
     await logout();
   };
-
 
   return (
     <Modal
@@ -73,7 +78,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <View style={styles.avatarWrapper}>
                 <Image
                   source={{
-                    uri: 'https://cdn-icons-png.flaticon.com/512/3461/3461980.png',
+                    uri: avatarUri,
                   }}
                   style={styles.avatarImage}
                 />
@@ -88,72 +93,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <Text style={styles.chefNameText}>{activeChefName}</Text>
               <Text style={styles.roleText}>{activeRole}</Text>
 
-              <View style={styles.hostelBadgeRow}>
-                <MaterialCommunityIcons
-                  name="office-building"
-                  size={16}
-                  color={Colors.primary}
-                />
-                <Text style={styles.hostelBadgeText}>{hostelAssigned}</Text>
-              </View>
-            </View>
-
-            {/* Quick Chef Duty Toggle Switch */}
-            <View style={styles.dutyCard}>
-              <View style={styles.dutyLeft}>
-                <MaterialCommunityIcons
-                  name={isOnDuty ? 'chef-hat' : 'sleep'}
-                  size={24}
-                  color={isOnDuty ? Colors.primary : Colors.textSecondary}
-                />
-                <View>
-                  <Text style={styles.dutyTitle}>Chef Duty Status</Text>
-                  <Text style={styles.dutySubtitle}>
-                    {isOnDuty ? 'Active in Kitchen' : 'Off Duty / Break'}
-                  </Text>
-                </View>
-              </View>
-
-              <Switch
-                value={isOnDuty}
-                onValueChange={onToggleStatus}
-                trackColor={{ false: Colors.borderInput, true: Colors.primaryLight }}
-                thumbColor={isOnDuty ? Colors.primary : Colors.textSecondary}
-              />
-            </View>
-
-            {/* Chef Kitchen Statistics Grid */}
-            <Text style={styles.sectionHeaderTitle}>Kitchen Stats</Text>
-            <View style={styles.statsGrid}>
-              <View style={styles.statCard}>
-                <MaterialCommunityIcons
-                  name="food-variant"
-                  size={22}
-                  color={Colors.primary}
-                />
-                <Text style={styles.statValue}>1,420 kg</Text>
-                <Text style={styles.statLabel}>Prepared</Text>
-              </View>
-
-              <View style={styles.statCard}>
-                <MaterialCommunityIcons
-                  name="calendar-check-outline"
-                  size={22}
-                  color={Colors.primary}
-                />
-                <Text style={styles.statValue}>180 Days</Text>
-                <Text style={styles.statLabel}>Active Duty</Text>
-              </View>
-
-              <View style={styles.statCard}>
-                <MaterialCommunityIcons
-                  name="star-outline"
-                  size={22}
-                  color={Colors.primary}
-                />
-                <Text style={styles.statValue}>4.9 ★</Text>
-                <Text style={styles.statLabel}>Rating</Text>
-              </View>
             </View>
 
             {/* Settings & Support Links */}
@@ -290,76 +229,10 @@ const styles = StyleSheet.create({
     ...Typography.bodySecondary,
     marginTop: 2,
   },
-  hostelBadgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.primaryLight,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
-    borderRadius: Radius.full,
-    marginTop: Spacing.sm,
-  },
-  hostelBadgeText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.primary,
-  },
-  dutyCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: Colors.background,
-    borderRadius: Radius.xl,
-    padding: Spacing.lg,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    marginBottom: Spacing.xl,
-  },
-  dutyLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-  },
-  dutyTitle: {
-    ...Typography.sectionTitle,
-    fontSize: 14,
-  },
-  dutySubtitle: {
-    ...Typography.bodySecondary,
-    fontSize: 11,
-    marginTop: 1,
-  },
   sectionHeaderTitle: {
     ...Typography.sectionTitle,
     fontSize: 14,
     marginBottom: Spacing.sm,
-  },
-  statsGrid: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: Spacing.sm,
-    marginBottom: Spacing.xl,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: Colors.primaryLight,
-    borderRadius: Radius.lg,
-    paddingVertical: Spacing.md,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#FCEBE1',
-    gap: 4,
-  },
-  statValue: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: Colors.textPrimary,
-  },
-  statLabel: {
-    fontSize: 10,
-    fontWeight: '500',
-    color: Colors.textSecondary,
   },
   menuListCard: {
     backgroundColor: Colors.surface,

@@ -12,6 +12,7 @@ import { MealApi } from '../../src/api/meal.api';
 import { useChefStore } from '../../src/store/useChefStore';
 import { SectionHeaderDivider } from '../../src/components/SectionHeaderDivider';
 import { uploadToCloudinary } from '../../src/services/cloudinary.service';
+import { apiCacheService } from '../../src/services/apiCache.service';
 
 const INITIAL_FOOD_ITEMS: FoodItem[] = [
   { id: '1', itemNumber: 1, name: '', quantity: '', imageUri: undefined },
@@ -82,7 +83,6 @@ export default function HomeScreen() {
     if (nonCompletelyEmptyItems.length === 0) {
       const errorMsg = 'Please fill in at least one food card with an image, food name, and quantity.';
       showToast(errorMsg, 'error');
-      Alert.alert('Validation Error', errorMsg);
       return;
     }
 
@@ -95,19 +95,16 @@ export default function HomeScreen() {
       if (!hasImage) {
         const errorMsg = `Food item #${cardIndex} is missing an image. Please attach an image.`;
         showToast(errorMsg, 'error');
-        Alert.alert('Validation Error', errorMsg);
         return;
       }
       if (!hasName) {
         const errorMsg = `Food item #${cardIndex} is missing a food name. Please enter a name.`;
         showToast(errorMsg, 'error');
-        Alert.alert('Validation Error', errorMsg);
         return;
       }
       if (!hasQty) {
         const errorMsg = `Food item #${cardIndex} is missing a quantity. Please enter a quantity.`;
         showToast(errorMsg, 'error');
-        Alert.alert('Validation Error', errorMsg);
         return;
       }
     }
@@ -151,8 +148,11 @@ export default function HomeScreen() {
       });
 
       if (response && (response.success || response)) {
+        // Invalidate SWR caches after confirmed upload success so next tab visits fetch fresh data
+        apiCacheService.invalidateMenuCache();
+        apiCacheService.invalidateHistoryCache();
+
         showToast('Food upload record created successfully!', 'success');
-        // Alert.alert('Success', "Today's food details updated successfully!");
 
         // Reset the entire upload form to default state
         setFoodItems([
@@ -168,7 +168,6 @@ export default function HomeScreen() {
           ? error.message
           : 'Failed to upload food items. Please check network connection and try again.';
       showToast(errorMessage, 'error');
-      Alert.alert('Upload Failed', errorMessage);
     } finally {
       setIsSubmitting(false);
     }
